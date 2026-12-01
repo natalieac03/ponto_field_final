@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { api } from "../../api/client";
 import { Modal } from "../../components/Modal";
 import type { Employee, EmployeeLeave, EmployeeShift } from "../../types";
-import { COMP_OFF_RULE_FROM, brDate, pendingCompOff, suggestedCompOffDate, weekdayName } from "./compOff";
+import { COMP_OFF_RULE_FROM, brDate, inFollowingWeek, pendingCompOff, suggestedCompOffDate, weekdayName } from "./compOff";
 
 const COMP_COLOR = "#0d9488";
 
@@ -32,21 +32,29 @@ export function CompOffModal({ employees, shifts, leaves, initial, onClose, onSa
       .sort((a, b) => b.date.localeCompare(a.date));
   }, [shifts, employeeId]);
 
+  // A data só é sobrescrita por sugestão enquanto o usuário não a escolheu (nem veio do calendário)
+  const [dateTouched, setDateTouched] = useState(initial?.date !== undefined);
+
   const pickEmployee = (id: number | "") => {
     setEmployeeId(id); setShiftDate(""); setErr("");
+    if (!dateTouched) setDate("");          // sugestão do colaborador anterior não vale mais
     // com um único pendente, já sugere
     if (id !== "") {
       const pend = pendingCompOff(shifts, leaves).filter(s => s.employee_id === id);
-      if (pend.length === 1) { setShiftDate(pend[0].date); setDate(suggestedCompOffDate(pend[0].date)); }
+      if (pend.length === 1) {
+        setShiftDate(pend[0].date);
+        if (!dateTouched) setDate(suggestedCompOffDate(pend[0].date));
+      }
     }
   };
 
   const pickShift = (d: string) => {
     setShiftDate(d); setErr("");
-    if (d) setDate(suggestedCompOffDate(d));
+    if (d && !dateTouched) setDate(suggestedCompOffDate(d));
   };
 
   const dayName = date ? weekdayName(date) : "";
+  const outsideWindow = !!shiftDate && !!date && !inFollowingWeek(shiftDate, date);
   const weekendPick = date && [0, 6].includes(new Date(date + "T12:00").getDay());
 
   const save = async () => {
@@ -103,10 +111,17 @@ export function CompOffModal({ employees, shifts, leaves, initial, onClose, onSa
 
       <div className="form-group" style={{ marginBottom: 12 }}>
         <label>Data da folga *</label>
-        <input type="date" value={date} onChange={e => { setDate(e.target.value); setErr(""); }} />
+        <input type="date" value={date}
+          onChange={e => { setDate(e.target.value); setDateTouched(true); setErr(""); }} />
         {dayName && (
           <div style={{ fontSize: 11.5, color: weekendPick ? "var(--danger, #dc2626)" : COMP_COLOR, marginTop: 4, fontWeight: 600 }}>
             {dayName}{weekendPick ? " — fim de semana já é descanso; confirme se é isso mesmo" : ""}
+          </div>
+        )}
+        {outsideWindow && (
+          <div style={{ fontSize: 11.5, color: "var(--danger, #dc2626)", marginTop: 4 }}>
+            Fora da semana seguinte ao plantão ({brDate(shiftDate)}): a folga será salva, mas o plantão
+            continuará aparecendo como “sem folga” e as semanas não fecham em 42h cada.
           </div>
         )}
       </div>

@@ -249,17 +249,19 @@ export function CalendarioColaborador() {
       {viewing && (
         <DayDetailModal date={viewing} existing={byDate[viewing] ?? null}
           shiftNames={shiftByDate[viewing] ?? []} leaveNames={leaveByDate[viewing] ?? []}
+          compNames={compByDate[viewing] ?? []}
           onClose={() => setViewing(null)} />
       )}
     </div>
   );
 }
 
-function DayDetailModal({ date, existing, shiftNames, leaveNames, onClose }: {
-  date: string; existing: CalendarDay | null; shiftNames: string[]; leaveNames: string[]; onClose: () => void;
+function DayDetailModal({ date, existing, shiftNames, leaveNames, compNames, onClose }: {
+  date: string; existing: CalendarDay | null; shiftNames: string[]; leaveNames: string[];
+  compNames: string[]; onClose: () => void;
 }) {
   const [y, m, d] = date.split("-");
-  const hasEvents = shiftNames.length > 0 || leaveNames.length > 0;
+  const hasEvents = shiftNames.length > 0 || leaveNames.length > 0 || compNames.length > 0;
   const st = existing ? KIND[existing.kind] : null;
 
   return (
@@ -291,7 +293,14 @@ function DayDetailModal({ date, existing, shiftNames, leaveNames, onClose }: {
               <span key={`lv-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(13,148,136,0.10)", border: "1px solid rgba(13,148,136,0.35)",
                 color: FERIAS_COLOR, borderRadius: "var(--radius-lg)", padding: "6px 12px", fontSize: 12, fontWeight: 600 }}>
-                🏖 {n} — férias
+                🏖 {n} — ausente
+              </span>
+            ))}
+            {compNames.map(n => (
+              <span key={`cp-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
+                background: "rgba(13,148,136,0.10)", border: "1px solid rgba(13,148,136,0.35)",
+                color: FERIAS_COLOR, borderRadius: "var(--radius-lg)", padding: "6px 12px", fontSize: 12, fontWeight: 600 }}>
+                🔁 {n} — folga compensatória
               </span>
             ))}
           </div>

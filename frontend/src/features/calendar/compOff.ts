@@ -17,7 +17,7 @@ const isSaturday = (isoDate: string) => new Date(isoDate + "T12:00").getDay() ==
 
 /** A folga compensa o plantão se cair na semana seguinte (segunda a domingo) —
  *  é onde o saldo das duas semanas fecha em 2 × 42h. */
-const inFollowingWeek = (shiftDate: string, day: string) =>
+export const inFollowingWeek = (shiftDate: string, day: string) =>
   day >= addDays(shiftDate, 2) && day <= addDays(shiftDate, 8);
 
 const compOffDays = (leaves: EmployeeLeave[], employeeId: number): string[] => {

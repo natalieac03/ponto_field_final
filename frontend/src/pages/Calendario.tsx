@@ -73,7 +73,11 @@ export function Calendario() {
   }, [leaves, employees]);
 
   // Plantões de sábado (regra 42h) ainda sem folga compensatória na semana seguinte
-  const pending = useMemo(() => pendingCompOff(shifts, leaves), [shifts, leaves]);
+  // (só colaboradores ativos: a lista de escalas traz também os desligados)
+  const pending = useMemo(() => {
+    const active = new Set(employees.map(e => e.id));
+    return pendingCompOff(shifts.filter(s => active.has(s.employee_id)), leaves);
+  }, [shifts, leaves, employees]);
   const pendingByDate = useMemo(() => {
     const m: Record<string, typeof pending> = {};
     for (const p of pending) (m[p.date] ??= []).push(p);
