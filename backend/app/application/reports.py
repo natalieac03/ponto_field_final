@@ -403,6 +403,8 @@ def pending_punches(records: RecordRepository, employees: EmployeeRepository,
     h1, h2 = s.h1_minutes, s.h2_minutes
     today = date_cls.today()
     out: list[PendingPunch] = []
+
+    eligible = []
     for emp in employees.list_all():
         if not getattr(emp, "active", True):
             continue
@@ -413,6 +415,19 @@ def pending_punches(records: RecordRepository, employees: EmployeeRepository,
         contract_type = getattr(emp, "contract_type", None)
         if contract_type not in (None, "CLT"):
             continue
+        eligible.append(emp)
+    if not eligible:
+        return out
+
+    # Uma consulta para todo o intervalo (antes: uma por colaborador × dia, ~0,4 s cada
+    # no banco remoto). Em duplicatas (colaborador, dia) vale o menor id, como antes.
+    start = (today - timedelta(days=days)).isoformat()
+    end = (today - timedelta(days=1)).isoformat()
+    by_day: dict[tuple[int, str], object] = {}
+    for rec in records.list_between(start, end, [e.id for e in eligible]):
+        by_day.setdefault((rec.employee_id, rec.date), rec)
+
+    for emp in eligible:
         schedule = schedule_tuple(emp)
         for delta in range(1, days + 1):
             d = today - timedelta(days=delta)
@@ -422,7 +437,7 @@ def pending_punches(records: RecordRepository, employees: EmployeeRepository,
             expected = accounting.employee_reference(emp.id, iso, None, h1, h2, override, on_leave=on_leave)
             if expected <= 0:
                 continue
-            rec = records.get_for_day(emp.id, iso)
+            rec = by_day.get((emp.id, iso))
             if rec is None:
                 out.append(PendingPunch(employee_id=emp.id, employee_name=emp.name,
                                         date=iso, kind="falta"))

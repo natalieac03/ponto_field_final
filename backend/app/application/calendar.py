@@ -39,18 +39,28 @@ def _national_holidays_api(year: int) -> dict[str, str] | None:
         return None
 
 
-def sync_engine(session: Session) -> None:
-    """Lê calendar_days e instala no domínio (holidays + parciais + rótulos)."""
+def fetch_calendar(session: Session) -> tuple:
+    """Lê calendar_days (sem instalar): (feriados, parciais, rótulos, tipos)."""
     days = session.exec(select(CalendarDay)).all()
     full = {d.date for d in days if d.deduct_minutes is None}
     partial = {d.date: d.deduct_minutes for d in days if d.deduct_minutes is not None}
     labels = {d.date: d.label for d in days}
     kinds = {d.date: d.kind for d in days}
-    accounting.set_calendar(full, partial, labels, kinds)
+    return full, partial, labels, kinds
+
+
+def sync_engine(session: Session) -> None:
+    """Lê calendar_days e instala no domínio (holidays + parciais + rótulos)."""
+    accounting.set_calendar(*fetch_calendar(session))
 
 
 def sync_leaves(session: Session) -> None:
     """Expande os períodos de férias em datas e instala no domínio."""
+    accounting.set_leaves(*fetch_leaves(session))
+
+
+def fetch_leaves(session: Session) -> tuple:
+    """Expande os períodos de ausência em datas (sem instalar): (ausências, folgas comp.)."""
     from datetime import date as _d, timedelta
     out: dict[int, dict[str, str]] = {}
     comp_off: dict[int, set[str]] = {}
@@ -68,7 +78,7 @@ def sync_leaves(session: Session) -> None:
             if lv.kind == COMP_OFF_KIND:
                 comp_off.setdefault(lv.employee_id, set()).add(d.isoformat())
             d += timedelta(days=1)
-    accounting.set_leaves(out, comp_off)
+    return out, comp_off
 
 
 COMP_OFF_KIND = "folga_comp"   # folga compensatória de plantão de sábado
@@ -77,12 +87,17 @@ LEAVE_LABELS = {"ferias": "Férias", "licenca": "Licença", "folga": "Folga prog
 VALID_LEAVE_KINDS = set(LEAVE_LABELS)
 
 
-def sync_shifts(session: Session) -> None:
-    """Lê employee_shifts e instala no motor de cálculo."""
+def fetch_shifts(session: Session) -> dict[int, set[str]]:
+    """Lê employee_shifts (sem instalar)."""
     out: dict[int, set[str]] = {}
     for sh in session.exec(select(EmployeeShift)).all():
         out.setdefault(sh.employee_id, set()).add(sh.date)
-    accounting.set_shifts(out)
+    return out
+
+
+def sync_shifts(session: Session) -> None:
+    """Lê employee_shifts e instala no motor de cálculo."""
+    accounting.set_shifts(fetch_shifts(session))
 
 
 def get_shifts(session: Session) -> list[EmployeeShift]:

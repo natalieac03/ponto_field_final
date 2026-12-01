@@ -69,8 +69,6 @@ export default function App() {
   useEffect(() => {
     if (session?.role === "admin") {
       loadEmployees();
-      loadPending();
-      loadPendingPunches();
     }
   }, [session?.role]);
 
@@ -81,7 +79,7 @@ export default function App() {
       loadPending();
       loadPendingPunches();
     }
-  }, [adminTab]);
+  }, [adminTab, session?.role]);
 
   // Persiste a sessão (sobrevive a refresh) — o token fica no client (localStorage).
   useEffect(() => {
