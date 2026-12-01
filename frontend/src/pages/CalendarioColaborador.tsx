@@ -51,17 +51,20 @@ export function CalendarioColaborador() {
     return m;
   }, [shifts, employees]);
 
-  const leaveByDate = useMemo(() => {
-    const m: Record<string, string[]> = {};
+  // folga compensatória (🔁) fica separada de férias/licença (🏖)
+  const { leaveByDate, compByDate } = useMemo(() => {
+    const leave: Record<string, string[]> = {};
+    const comp: Record<string, string[]> = {};
     for (const lv of leaves) {
+      const target = lv.kind === "folga_comp" ? comp : leave;
       const start = new Date(lv.start_date + "T12:00");
       const end = new Date(lv.end_date + "T12:00");
       for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         const key = d.toISOString().slice(0, 10);
-        (m[key] ??= []).push(empName(lv.employee_id));
+        (target[key] ??= []).push(empName(lv.employee_id));
       }
     }
-    return m;
+    return { leaveByDate: leave, compByDate: comp };
   }, [leaves, employees]);
 
   const byDate = useMemo(() => Object.fromEntries(days.map(d => [d.date, d])), [days]);
@@ -156,9 +159,15 @@ export function CalendarioColaborador() {
                   </span>
                 )}
                 {leaveByDate[dt]?.length > 0 && (
-                  <span title={`Férias: ${leaveByDate[dt].join(", ")}`}
+                  <span title={`Ausência: ${leaveByDate[dt].join(", ")}`}
                     style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
-                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} de férias`}</span>
+                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} ausentes`}</span>
+                  </span>
+                )}
+                {compByDate[dt]?.length > 0 && (
+                  <span title={`Folga compensatória: ${compByDate[dt].join(", ")}`}
+                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
+                    🔁 <span className="cal-tag-text">{compByDate[dt].length === 1 ? compByDate[dt][0].split(" ")[0] : `${compByDate[dt].length} em folga`}</span>
                   </span>
                 )}
               </button>
