@@ -1,0 +1,40 @@
+name: Testes
+
+# Backend (pytest) e build do frontend (tsc + vite) em todo push/PR.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instala dependências
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: pytest
+        working-directory: backend
+        run: python -m pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instala e compila
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

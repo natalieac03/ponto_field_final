@@ -11,14 +11,17 @@ from app.domain import accounting
 
 @pytest.fixture(autouse=True)
 def reset_domain_globals():
-    """Cada teste parte de escalas/férias/calendário limpos (globais do módulo)."""
-    accounting.set_shifts({})
-    accounting.set_leaves({})
-    accounting.set_calendar(set(), {})
+    """Cada teste parte de escalas/férias/calendário/regras limpos (globais do módulo)."""
+    def _reset():
+        accounting.set_shifts({})
+        accounting.set_leaves({})
+        accounting.set_calendar(set(), {})
+        accounting.set_work_rules([])
+        accounting.set_contracts({})
+        accounting.set_boundary_week_by_schedule(None)
+    _reset()
     yield
-    accounting.set_shifts({})
-    accounting.set_leaves({})
-    accounting.set_calendar(set(), {})
+    _reset()
 
 
 @dataclass

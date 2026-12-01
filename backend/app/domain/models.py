@@ -106,7 +106,7 @@ class EmployeeLeave(SQLModel, table=True):
     employee_id: int = Field(index=True)
     start_date: str = Field(index=True)      # YYYY-MM-DD
     end_date: str = Field(index=True)        # YYYY-MM-DD (inclusive)
-    kind: str = Field(default="ferias")      # ferias | licenca | folga
+    kind: str = Field(default="ferias")      # ferias | licenca | folga | folga_comp
     note: Optional[str] = Field(default=None, max_length=120)
 
 
@@ -133,6 +133,21 @@ class CalendarDay(SQLModel, table=True):
     kind: str = Field(default="feriado")             # feriado | facultativo | evento
     label: str = Field(max_length=80)
     deduct_minutes: Optional[int] = Field(default=None)  # None = dia inteiro
+
+
+class WorkRuleRow(SQLModel, table=True):
+    """Regra de jornada com VIGÊNCIA POR DATA (ver accounting.WorkRule).
+    Sem linha cobrindo a data, vale a regra legada (h1/h2 das Configurações).
+    Rollback = ALTERAR effective_from (ex.: data futura). NÃO apagar a linha: com a
+    tabela vazia o startup semeia a regra 42h de novo. Nada de histórico é gravado."""
+    __tablename__ = "work_rules"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    effective_from: str = Field(index=True, unique=True)   # YYYY-MM-DD
+    weekday_minutes: int = Field(default=504)
+    saturday_shift_minutes: int = Field(default=504)
+    alert_minutes: int = Field(default=600)
+    label: str = Field(default="", max_length=120)
 
 
 class Settings(SQLModel, table=True):

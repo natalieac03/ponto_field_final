@@ -83,7 +83,7 @@ function EditTimesModal({ record, onClose, onSaved }: EditModalProps) {
             </span>
           </div>
         </div>
-        <p style={{ fontSize: 11, color: "var(--muted)", marginBottom: 14 }}>💡 A jornada de referência (8h útil / 4h sábado) é automática pelo tipo de dia. O saldo é recalculado ao salvar.</p>
+        <p style={{ fontSize: 11, color: "var(--muted)", marginBottom: 14 }}>💡 A jornada de referência é automática pelo tipo de dia e pela regra vigente na data (desde 04/11/2026: 8h24 seg–sex; antes: 8h útil / 4h sábado). O saldo é recalculado ao salvar.</p>
         {error && <div className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>

@@ -53,6 +53,7 @@ def sync_leaves(session: Session) -> None:
     """Expande os períodos de férias em datas e instala no domínio."""
     from datetime import date as _d, timedelta
     out: dict[int, dict[str, str]] = {}
+    comp_off: dict[int, set[str]] = {}
     for lv in session.exec(select(EmployeeLeave)).all():
         try:
             start = _d.fromisoformat(lv.start_date)
@@ -64,11 +65,15 @@ def sync_leaves(session: Session) -> None:
         d = start
         while d <= end:
             bucket[d.isoformat()] = label
+            if lv.kind == COMP_OFF_KIND:
+                comp_off.setdefault(lv.employee_id, set()).add(d.isoformat())
             d += timedelta(days=1)
-    accounting.set_leaves(out)
+    accounting.set_leaves(out, comp_off)
 
 
-LEAVE_LABELS = {"ferias": "Férias", "licenca": "Licença", "folga": "Folga programada"}
+COMP_OFF_KIND = "folga_comp"   # folga compensatória de plantão de sábado
+LEAVE_LABELS = {"ferias": "Férias", "licenca": "Licença", "folga": "Folga programada",
+                COMP_OFF_KIND: "Folga compensatória"}
 VALID_LEAVE_KINDS = set(LEAVE_LABELS)
 
 

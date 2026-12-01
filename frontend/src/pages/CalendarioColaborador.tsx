@@ -51,17 +51,20 @@ export function CalendarioColaborador() {
     return m;
   }, [shifts, employees]);
 
-  const leaveByDate = useMemo(() => {
-    const m: Record<string, string[]> = {};
+  // folga compensatória (🔁) fica separada de férias/licença (🏖)
+  const { leaveByDate, compByDate } = useMemo(() => {
+    const leave: Record<string, string[]> = {};
+    const comp: Record<string, string[]> = {};
     for (const lv of leaves) {
+      const target = lv.kind === "folga_comp" ? comp : leave;
       const start = new Date(lv.start_date + "T12:00");
       const end = new Date(lv.end_date + "T12:00");
       for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         const key = d.toISOString().slice(0, 10);
-        (m[key] ??= []).push(empName(lv.employee_id));
+        (target[key] ??= []).push(empName(lv.employee_id));
       }
     }
-    return m;
+    return { leaveByDate: leave, compByDate: comp };
   }, [leaves, employees]);
 
   const byDate = useMemo(() => Object.fromEntries(days.map(d => [d.date, d])), [days]);
@@ -156,9 +159,15 @@ export function CalendarioColaborador() {
                   </span>
                 )}
                 {leaveByDate[dt]?.length > 0 && (
-                  <span title={`Férias: ${leaveByDate[dt].join(", ")}`}
+                  <span title={`Ausência: ${leaveByDate[dt].join(", ")}`}
                     style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
-                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} de férias`}</span>
+                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} ausentes`}</span>
+                  </span>
+                )}
+                {compByDate[dt]?.length > 0 && (
+                  <span title={`Folga compensatória: ${compByDate[dt].join(", ")}`}
+                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
+                    🔁 <span className="cal-tag-text">{compByDate[dt].length === 1 ? compByDate[dt][0].split(" ")[0] : `${compByDate[dt].length} em folga`}</span>
                   </span>
                 )}
               </button>
@@ -240,17 +249,19 @@ export function CalendarioColaborador() {
       {viewing && (
         <DayDetailModal date={viewing} existing={byDate[viewing] ?? null}
           shiftNames={shiftByDate[viewing] ?? []} leaveNames={leaveByDate[viewing] ?? []}
+          compNames={compByDate[viewing] ?? []}
           onClose={() => setViewing(null)} />
       )}
     </div>
   );
 }
 
-function DayDetailModal({ date, existing, shiftNames, leaveNames, onClose }: {
-  date: string; existing: CalendarDay | null; shiftNames: string[]; leaveNames: string[]; onClose: () => void;
+function DayDetailModal({ date, existing, shiftNames, leaveNames, compNames, onClose }: {
+  date: string; existing: CalendarDay | null; shiftNames: string[]; leaveNames: string[];
+  compNames: string[]; onClose: () => void;
 }) {
   const [y, m, d] = date.split("-");
-  const hasEvents = shiftNames.length > 0 || leaveNames.length > 0;
+  const hasEvents = shiftNames.length > 0 || leaveNames.length > 0 || compNames.length > 0;
   const st = existing ? KIND[existing.kind] : null;
 
   return (
@@ -282,7 +293,14 @@ function DayDetailModal({ date, existing, shiftNames, leaveNames, onClose }: {
               <span key={`lv-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(13,148,136,0.10)", border: "1px solid rgba(13,148,136,0.35)",
                 color: FERIAS_COLOR, borderRadius: "var(--radius-lg)", padding: "6px 12px", fontSize: 12, fontWeight: 600 }}>
-                🏖 {n} — férias
+                🏖 {n} — ausente
+              </span>
+            ))}
+            {compNames.map(n => (
+              <span key={`cp-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
+                background: "rgba(13,148,136,0.10)", border: "1px solid rgba(13,148,136,0.35)",
+                color: FERIAS_COLOR, borderRadius: "var(--radius-lg)", padding: "6px 12px", fontSize: 12, fontWeight: 600 }}>
+                🔁 {n} — folga compensatória
               </span>
             ))}
           </div>

@@ -82,7 +82,7 @@ def period_stats(recs: Iterable[RecordLike], start: date_cls, end: date_cls,
         "normal": 0, "shortfall": 0, "extra50": 0, "extra100": 0,
         "night": 0, "over_limit": 0,
         "faltas": 0, "atestados": 0, "abonos": 0, "viagens": 0, "folgas": 0,
-        "ferias": 0,
+        "ferias": 0, "folgas_comp": 0,
     }
     leaves = leave_days or {}
     week_map: dict[int, dict] = {}
@@ -101,7 +101,10 @@ def period_stats(recs: Iterable[RecordLike], start: date_cls, end: date_cls,
         if reference > 0:
             reference = max(reference - accounting.partial_deduction(iso), 0)
         if on_leave and dtype != "H3":
-            st["ferias"] += 1
+            if accounting.is_comp_off(employee_id, iso):
+                st["folgas_comp"] += 1       # folga de plantão: não é férias
+            else:
+                st["ferias"] += 1
 
         # Recalcula pela regra VIGENTE (escala/feriado/férias podem ter mudado
         # desde que o registro foi gravado) — mesma função usada nas linhas do

@@ -199,8 +199,9 @@ def build_vacation_report(session, records: RecordRepository, employees: Employe
     emp_by_id = {e.id: e for e in employees.list_all()}
     today = _d.today()
 
+    # Folga compensatória de plantão não é afastamento: fica fora do relatório de férias.
     leaves = [lv for lv in session.exec(select(EmployeeLeave)).all()
-              if start <= lv.start_date <= end]
+              if start <= lv.start_date <= end and lv.kind != "folga_comp"]
     leaves.sort(key=lambda lv: (lv.start_date, emp_by_id.get(lv.employee_id).name
                                 if lv.employee_id in emp_by_id else ""))
 

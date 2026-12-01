@@ -5,6 +5,8 @@ import { Modal } from "../components/Modal";
 import { ESCALA_COLOR, FERIAS_COLOR, KIND, MONTHS, WD, fmtDeduct, iso } from "../features/calendar/shared";
 import { AccordionGroup, EmptyGroupState, GroupFilters } from "../features/calendar/GroupedList";
 import { LeaveModal } from "../features/calendar/LeaveModal";
+import { CompOffModal } from "../features/calendar/CompOffModal";
+import { brDate, pendingCompOff, suggestedCompOffDate, weekdayName } from "../features/calendar/compOff";
 import { LEAVE_KIND_LABEL } from "../types";
 import type { CalendarDay, CalendarKind, Employee, EmployeeLeave, EmployeeShift, HolidaySuggestion } from "../types";
 
@@ -23,6 +25,7 @@ export function Calendario() {
   const [leaveModal, setLeaveModal] = useState(false);
   const [shifts, setShifts] = useState<EmployeeShift[]>([]);
   const [shiftModal, setShiftModal] = useState(false);
+  const [compModal, setCompModal] = useState<{ employeeId?: number; shiftDate?: string; date?: string } | null>(null);
 
   const [shiftEmpFilter, setShiftEmpFilter] = useState<number | "all">("all");
   const [shiftScope, setShiftScope] = useState<"upcoming" | "all">("upcoming");
@@ -53,19 +56,33 @@ export function Calendario() {
     return m;
   }, [shifts, employees]);
 
-  // Dias cobertos por férias no mês visível: {data: "Nome (Férias)"}
-  const leaveByDate = useMemo(() => {
-    const m: Record<string, string[]> = {};
+  // Dias de ausência por data: {data: [nomes]} — folga compensatória fica à parte (🔁)
+  const { leaveByDate, compByDate } = useMemo(() => {
+    const leave: Record<string, string[]> = {};
+    const comp: Record<string, string[]> = {};
     for (const lv of leaves) {
+      const target = lv.kind === "folga_comp" ? comp : leave;
       const start = new Date(lv.start_date + "T12:00");
       const end = new Date(lv.end_date + "T12:00");
       for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         const key = d.toISOString().slice(0, 10);
-        (m[key] ??= []).push(empName(lv.employee_id));
+        (target[key] ??= []).push(empName(lv.employee_id));
       }
     }
-    return m;
+    return { leaveByDate: leave, compByDate: comp };
   }, [leaves, employees]);
+
+  // Plantões de sábado (regra 42h) ainda sem folga compensatória na semana seguinte
+  // (só colaboradores ativos: a lista de escalas traz também os desligados)
+  const pending = useMemo(() => {
+    const active = new Set(employees.map(e => e.id));
+    return pendingCompOff(shifts.filter(s => active.has(s.employee_id)), leaves);
+  }, [shifts, leaves, employees]);
+  const pendingByDate = useMemo(() => {
+    const m: Record<string, typeof pending> = {};
+    for (const p of pending) (m[p.date] ??= []).push(p);
+    return m;
+  }, [pending]);
 
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 4000); };
 
@@ -136,8 +153,11 @@ export function Calendario() {
           <button className="btn btn-primary btn-sm" onClick={() => setShiftModal(true)}>
             📋 Marcar escala
           </button>
+          <button className="btn btn-secondary btn-sm" onClick={() => setCompModal({})}>
+            🔁 Folga compensatória
+          </button>
           <button className="btn btn-secondary btn-sm" onClick={() => setLeaveModal(true)}>
-            🏖 Marcar férias
+            🏖 Férias / licença / folga
           </button>
           <button className="btn btn-secondary btn-sm"
             onClick={() => suggestions ? setSuggestions(null) : api.getHolidaySuggestions(year).then(setSuggestions)}>
@@ -195,9 +215,21 @@ export function Calendario() {
                   </span>
                 )}
                 {leaveByDate[dt]?.length > 0 && (
-                  <span title={`Férias: ${leaveByDate[dt].join(", ")}`}
+                  <span title={`Ausência: ${leaveByDate[dt].join(", ")}`}
                     style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
-                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} de férias`}</span>
+                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} ausentes`}</span>
+                  </span>
+                )}
+                {compByDate[dt]?.length > 0 && (
+                  <span title={`Folga compensatória: ${compByDate[dt].join(", ")}`}
+                    style={{ fontSize: 9, lineHeight: 1.2, color: FERIAS_COLOR, fontWeight: 700, overflow: "hidden" }}>
+                    🔁 <span className="cal-tag-text">{compByDate[dt].length === 1 ? compByDate[dt][0].split(" ")[0] : `${compByDate[dt].length} em folga`}</span>
+                  </span>
+                )}
+                {pendingByDate[dt]?.length > 0 && (
+                  <span title={`Plantão sem folga compensatória: ${pendingByDate[dt].map(p => empName(p.employee_id)).join(", ")}`}
+                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--danger, #dc2626)", fontWeight: 700, overflow: "hidden" }}>
+                    ⚠ <span className="cal-tag-text">sem folga</span>
                   </span>
                 )}
               </button>
@@ -232,11 +264,44 @@ export function Calendario() {
         </div>
       )}
 
+      {pending.length > 0 && (
+        <div className="card" style={{ borderLeft: "3px solid var(--danger, #dc2626)" }}>
+          <div className="card-title">⚠ Plantões sem folga compensatória ({pending.length})</div>
+          <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 12 }}>
+            O plantão de sábado (8h24) deve ser compensado na semana seguinte, por padrão na sexta.
+            Sem a folga, o colaborador fica com 8h24 a mais no banco de horas.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Colaborador</th><th>Plantão</th><th>Folga sugerida</th><th></th></tr></thead>
+              <tbody>
+                {pending.map(p => {
+                  const sug = suggestedCompOffDate(p.date);
+                  return (
+                    <tr key={p.id}>
+                      <td>{empName(p.employee_id)}</td>
+                      <td className="mono">{brDate(p.date)} <span style={{ color: "var(--muted)" }}>({weekdayName(p.date).slice(0, 3)})</span></td>
+                      <td className="mono">{brDate(sug)} <span style={{ color: "var(--muted)" }}>({weekdayName(sug).slice(0, 3)})</span></td>
+                      <td>
+                        <button className="btn btn-secondary btn-sm"
+                          onClick={() => setCompModal({ employeeId: p.employee_id, shiftDate: p.date })}>
+                          🔁 Marcar folga
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {shifts.length > 0 && (
         <div className="card">
           <div className="card-title">Escalas marcadas</div>
           <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 12 }}>
-            Dia escalado conta como jornada normal (4h no sábado). Sábado
+            Dia escalado conta como jornada normal (sábado: 8h24 desde 04/11/2026, 4h antes). Sábado
             <strong> não escalado</strong> vira <strong>extra 50%</strong> — a dobra (100%)
             vale só para domingo e feriado não facultativo (Súmula 146/TST).
           </p>
@@ -280,9 +345,10 @@ export function Calendario() {
 
       {leaves.length > 0 && (
         <div className="card">
-          <div className="card-title">Férias e licenças programadas</div>
+          <div className="card-title">Ausências e folgas programadas</div>
           <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 12 }}>
-            Nos dias marcados o colaborador não tem jornada esperada — não gera débito no banco de horas.
+            Férias, licenças e folgas (inclusive compensatórias): nos dias marcados o colaborador não tem
+            jornada esperada — não gera débito no banco de horas.
           </p>
           <GroupFilters empFilter={leaveEmpFilter} setEmpFilter={setLeaveEmpFilter}
             scope={leaveScope} setScope={setLeaveScope} employees={employees} />
@@ -310,7 +376,7 @@ export function Calendario() {
                           <td>
                             <button className="btn btn-danger btn-sm"
                               onClick={async () => {
-                                if (!(await confirmDialog(`Remover as férias de ${empName(lv.employee_id)}?`, { danger: true }))) return;
+                                if (!(await confirmDialog(`Remover a ausência (${LEAVE_KIND_LABEL[lv.kind] ?? lv.kind}) de ${empName(lv.employee_id)}?`, { danger: true }))) return;
                                 try { await api.deleteLeave(lv.id); loadLeaves(); flash("Período removido."); }
                                 catch (e) { flash(e instanceof Error ? e.message : "Erro."); }
                               }}>Remover</button>
@@ -329,7 +395,16 @@ export function Calendario() {
       {editing && (
         <DayModal date={editing} existing={byDate[editing] ?? null}
           shiftNames={shiftByDate[editing] ?? []} leaveNames={leaveByDate[editing] ?? []}
+          compNames={compByDate[editing] ?? []}
+          pendingNames={(pendingByDate[editing] ?? []).map(p => ({ id: p.employee_id, name: empName(p.employee_id) }))}
+          onMarkComp={opts => { setEditing(null); setCompModal(opts); }}
           onClose={() => setEditing(null)} onSaved={() => { load(); }} />
+      )}
+
+      {compModal && (
+        <CompOffModal employees={employees} shifts={shifts} leaves={leaves} initial={compModal}
+          onClose={() => setCompModal(null)}
+          onSaved={(m) => { loadLeaves(); flash(m); }} />
       )}
 
       {leaveModal && (
@@ -345,8 +420,16 @@ export function Calendario() {
   );
 }
 
-function DayModal({ date, existing, shiftNames, leaveNames, onClose, onSaved }: {
+// Atalhos de folga no modal do dia: ocupam a largura toda e quebram linha (nomes longos)
+const shortcutBtn: React.CSSProperties = {
+  width: "100%", justifyContent: "flex-start", textAlign: "left",
+  whiteSpace: "normal", height: "auto", lineHeight: 1.35, padding: "8px 12px",
+};
+
+function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNames, onMarkComp, onClose, onSaved }: {
   date: string; existing: CalendarDay | null; shiftNames: string[]; leaveNames: string[];
+  compNames: string[]; pendingNames: { id: number; name: string }[];
+  onMarkComp: (opts: { employeeId?: number; shiftDate?: string; date?: string }) => void;
   onClose: () => void; onSaved: () => void;
 }) {
   const [kind, setKind] = useState<CalendarKind>(existing?.kind ?? "feriado");
@@ -377,7 +460,7 @@ function DayModal({ date, existing, shiftNames, leaveNames, onClose, onSaved }: 
     finally { setSaving(false); }
   };
 
-  const hasEvents = shiftNames.length > 0 || leaveNames.length > 0;
+  const hasEvents = shiftNames.length > 0 || leaveNames.length > 0 || compNames.length > 0;
 
   return (
     <Modal title={`📅 ${d}/${m}/${y}`} onClose={onClose} maxWidth={480}>
@@ -400,12 +483,35 @@ function DayModal({ date, existing, shiftNames, leaveNames, onClose, onSaved }: 
               <span key={`lv-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(13,148,136,0.10)", border: "1px solid rgba(13,148,136,0.35)",
                 color: "#0d9488", borderRadius: "var(--radius-lg)", padding: "6px 12px", fontSize: 12, fontWeight: 600 }}>
-                🏖 {n} — férias
+                🏖 {n} — ausente
+              </span>
+            ))}
+            {compNames.map(n => (
+              <span key={`cp-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
+                background: "rgba(13,148,136,0.10)", border: "1px solid rgba(13,148,136,0.35)",
+                color: "#0d9488", borderRadius: "var(--radius-lg)", padding: "6px 12px", fontSize: 12, fontWeight: 600 }}>
+                🔁 {n} — folga compensatória
               </span>
             ))}
           </div>
         </div>
       )}
+
+      <div className="form-group" style={{ marginBottom: 16 }}>
+        <label>Folga compensatória</label>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {pendingNames.map(p => (
+            <button key={p.id} className="btn btn-secondary btn-sm" style={shortcutBtn}
+              onClick={() => onMarkComp({ employeeId: p.id, shiftDate: date })}>
+              🔁 {p.name} — plantão sem folga: marcar em {brDate(suggestedCompOffDate(date))} ({weekdayName(suggestedCompOffDate(date)).slice(0, 3)})
+            </button>
+          ))}
+          <button className="btn btn-secondary btn-sm" style={shortcutBtn}
+            onClick={() => onMarkComp({ date })}>
+            🔁 Marcar folga compensatória em {d}/{m}
+          </button>
+        </div>
+      </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
         <label>Tipo</label>
@@ -517,7 +623,9 @@ function ShiftModal({ employees, onClose, onSaved }: {
   return (
     <Modal title="📋 Marcar escala" onClose={onClose} maxWidth={440}>
       <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 16, lineHeight: 1.5 }}>
-        Dia escalado conta como <strong>jornada normal</strong> (sábado = 4h, semana passa a 8h/dia).
+        Dia escalado conta como <strong>jornada normal</strong>: desde 04/11/2026 o plantão de sábado vale
+        <strong> 8h24</strong> e deve ser compensado com <strong>folga compensatória</strong> na sexta da semana
+        seguinte (use o botão “🔁 Folga compensatória”). Antes dessa data, sábado escalado = 4h.
         Sem escala, o sábado trabalhado vira <strong>extra 50%</strong> (a dobra de 100% é exclusiva
         de domingo e feriado não facultativo).
       </div>

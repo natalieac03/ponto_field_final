@@ -371,14 +371,16 @@ def build_monthly_csv(rep: MonthlyReport, *, h1: int = 480, h2: int = 240,
                                                   on_leave=_acc.is_on_leave(s_.employee_id, iso))
                     dtype = _acc.day_type(iso)
                     on_leave = _acc.is_on_leave(s_.employee_id, iso)
+                    comp_off = _acc.is_comp_off(s_.employee_id, iso)
                 except Exception:
-                    ref, dtype, on_leave = 0, "", False
+                    ref, dtype, on_leave, comp_off = 0, "", False, False
                 d0 = date.fromisoformat(iso)
                 w.writerow([
                     iso, s_.employee_name, WEEKDAY_ABBR[d0.weekday()], dtype,
                     "", "", "", "", "", _hhmm(ref), _signed(-ref) if ref > 0 else "",
                     "", "", "",
-                    "", ("FERIAS/LICENCA" if on_leave else "SEM REGISTRO" if ref > 0 else "descanso"),
+                    "", ("FOLGA COMPENSATORIA" if comp_off else "FERIAS/LICENCA" if on_leave
+                         else "SEM REGISTRO" if ref > 0 else "descanso"),
                     "", "",
                 ])
 
