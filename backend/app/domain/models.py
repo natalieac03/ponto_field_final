@@ -150,6 +150,17 @@ class WorkRuleRow(SQLModel, table=True):
     label: str = Field(default="", max_length=120)
 
 
+class EngineState(SQLModel, table=True):
+    """Contador de versão do estado em memória do motor de cálculo (calendário, folgas,
+    escalas, regras de jornada, contratos). É incrementado na MESMA transação de qualquer
+    escrita que mude esses dados (listener em infrastructure/database.py) e cada worker
+    compara com a versão que carregou para saber se precisa recarregar. Linha única (id=1)."""
+    __tablename__ = "engine_state"
+
+    id: int = Field(default=1, primary_key=True)
+    version: int = Field(default=0)
+
+
 class Settings(SQLModel, table=True):
     __tablename__ = "settings"
 

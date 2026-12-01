@@ -26,6 +26,21 @@ _CAL_LABELS: dict[str, str] = {}           # data → rótulo (p/ relatórios)
 _CAL_KINDS: dict[str, str] = {}            # data → feriado | facultativo | evento
 
 
+# Época do estado em memória: sobe a cada instalação (set_*). engine_state.load_all compara a
+# época de antes das leituras com a de antes de instalar para não sobrescrever uma instalação
+# mais nova (ex.: o worker que acabou de gravar uma folga) com dados lidos antes dela.
+_EPOCH = 0
+
+
+def epoch() -> int:
+    return _EPOCH
+
+
+def _bump_epoch() -> None:
+    global _EPOCH
+    _EPOCH += 1
+
+
 # Ausências programadas por colaborador: {employee_id: {data_iso: rótulo}}
 _LEAVES: dict[int, dict[str, str]] = {}
 # Subconjunto das ausências que são FOLGA COMPENSATÓRIA de plantão: {employee_id: {datas}}
@@ -36,6 +51,7 @@ def set_leaves(leaves: dict[int, dict[str, str]],
                comp_off: dict[int, set[str]] | None = None) -> None:
     """Instalado no startup e a cada mudança de férias/licença/folga compensatória."""
     global _LEAVES, _COMP_OFF
+    _bump_epoch()
     _LEAVES = {int(k): dict(v) for k, v in leaves.items()}
     _COMP_OFF = {int(k): set(v) for k, v in (comp_off or {}).items()}
 
@@ -67,17 +83,25 @@ _CONTRACTS: dict[int, str | None] = {}
 
 def set_work_rules(rules: list[WorkRule]) -> None:
     global _RULES
+    _bump_epoch()
     _RULES = sorted(rules, key=lambda r: r.effective_from)
+
+
+def get_work_rules() -> list[WorkRule]:
+    """Regras de jornada atualmente instaladas no processo (cópia)."""
+    return list(_RULES)
 
 
 def set_contracts(contracts: dict[int, str | None]) -> None:
     global _CONTRACTS
+    _bump_epoch()
     _CONTRACTS = {int(k): v for k, v in contracts.items()}
 
 
 def forget_employee(employee_id: int) -> None:
     """Colaborador excluído: limpa escalas/ausências/contrato em memória (o id pode
     ser reaproveitado pelo banco e não deve herdar o estado do anterior)."""
+    _bump_epoch()
     eid = int(employee_id)
     _SHIFTS.pop(eid, None)
     _LEAVES.pop(eid, None)
@@ -87,6 +111,7 @@ def forget_employee(employee_id: int) -> None:
 
 def set_contract(employee_id: int, contract: str | None, remove: bool = False) -> None:
     """Atualiza o contrato de UM colaborador (cadastro/edição/exclusão), sem reler tudo."""
+    _bump_epoch()
     if remove:
         _CONTRACTS.pop(int(employee_id), None)
     else:
@@ -144,6 +169,7 @@ _SHIFTS: dict[int, set[str]] = {}
 def set_shifts(shifts: dict[int, set[str]]) -> None:
     """Instalado no startup e a cada mudança da agenda de escalas."""
     global _SHIFTS
+    _bump_epoch()
     _SHIFTS = {int(k): set(v) for k, v in shifts.items()}
 
 
@@ -258,6 +284,7 @@ def set_calendar(holidays: set[str], partial: dict[str, int],
                  kinds: dict[str, str] | None = None) -> None:
     """Instalado no startup e a cada mudança do calendário editável."""
     global _CAL_HOLIDAYS, _CAL_PARTIAL, _CAL_LABELS, _CAL_KINDS
+    _bump_epoch()
     _CAL_HOLIDAYS = set(holidays)
     _CAL_PARTIAL = dict(partial)
     _CAL_LABELS = dict(labels or {})

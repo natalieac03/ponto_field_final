@@ -35,13 +35,12 @@ def _read_recalculated(recs: list[DailyRecord], employees, settings) -> list[Rec
     """Serializa recalculando jornada/saldo pela regra vigente (escala, virada de mês,
     feriados, férias). O valor gravado reflete a regra do momento da batida."""
     h1, h2 = settings.journey_params()
-    cache: dict[int, object] = {}
+    # Todos os colaboradores numa consulta (máx. ~10) em vez de um `get` por colaborador distinto.
+    emps = {e.id: e for e in employees.list_all()} if recs else {}
     out = []
     for r in recs:
         read = record_to_read(r)
-        emp = cache.get(r.employee_id)
-        if emp is None and r.employee_id not in cache:
-            emp = cache[r.employee_id] = employees.get(r.employee_id)
+        emp = emps.get(r.employee_id)
         if emp is not None:
             sched = schedule_tuple(emp)
             on_leave = accounting.is_on_leave(emp.id, r.date)

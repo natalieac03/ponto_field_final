@@ -33,6 +33,29 @@ if BOUNDARY_WEEK_FROM:
     from datetime import date as _date
     _date.fromisoformat(BOUNDARY_WEEK_FROM)  # falha cedo se o formato estiver errado
 
+def _int_env(name: str, default: int) -> int:
+    try:
+        return int(os.getenv(name, str(default)).strip())
+    except ValueError:
+        return default
+
+
+# Vários workers (processos) mantêm cópia do estado do motor em memória. A cada
+# ENGINE_REFRESH_SECONDS um worker confere (1 SELECT) se a versão no banco mudou e, se sim,
+# recarrega; a cada ENGINE_FULL_RELOAD_SECONDS recarrega mesmo sem mudança de versão
+# (cobre SQL manual / rollback de regra). 0 desliga a checagem periódica (testes).
+ENGINE_REFRESH_SECONDS = _int_env("ENGINE_REFRESH_SECONDS", 5)
+ENGINE_FULL_RELOAD_SECONDS = _int_env("ENGINE_FULL_RELOAD_SECONDS", 300)
+
+# Pool de conexões (só Postgres). Padrões do SQLAlchemy; ajustáveis por env.
+DB_POOL_SIZE = _int_env("DB_POOL_SIZE", 5)
+DB_MAX_OVERFLOW = _int_env("DB_MAX_OVERFLOW", 10)
+# Conexão ociosa há mais que isso é testada (SELECT 1) antes do uso; abaixo disso, não
+# gasta uma ida e volta ao banco remoto por requisição (antes: pool_pre_ping em todo checkout).
+DB_PING_IDLE_SECONDS = _int_env("DB_PING_IDLE_SECONDS", 15)
+# Tempo máximo para abrir uma conexão (o Neon pode levar alguns segundos para acordar).
+DB_CONNECT_TIMEOUT = _int_env("DB_CONNECT_TIMEOUT", 20)
+
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 
 _invalid_origins = [o for o in CORS_ORIGINS if o == "*" or not (o.startswith("http://") or o.startswith("https://"))]

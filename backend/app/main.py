@@ -1,7 +1,7 @@
 """Ponto de entrada FastAPI — camada de apresentação. Entrypoint: `app.main:app`."""
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
@@ -22,32 +22,37 @@ async def lifespan(app: FastAPI):
     from app.infrastructure.config import BOUNDARY_WEEK_FROM
     accounting.set_boundary_week_by_schedule(BOUNDARY_WEEK_FROM)
     print(f"[startup] virada de mes pela escala a partir de: {BOUNDARY_WEEK_FROM or 'desligada'}")
-    # Instala o calendário editável no motor de cálculo (H3/dispensas)
+    # Instala no motor de cálculo calendário (H3/dispensas), folgas, escalas, regras de
+    # jornada (42h desde 04/11/2026) e contratos — tudo numa leitura só (engine_state)
     from sqlmodel import Session
-    from app.application.calendar import sync_engine, sync_leaves, sync_shifts
+    from app.application import engine_state, work_rules
     from app.infrastructure.database import engine
     with Session(engine) as session:
-        sync_engine(session)
-        sync_leaves(session)
-        sync_shifts(session)
-        # Regras de jornada com vigência por data (42h desde 04/11/2026) + escopo por contrato
-        from app.application import work_rules
+        # a regra 42h é semeada ANTES da carga (a carga já a enxerga); idempotente entre workers
         if work_rules.seed_default_rule(session):
             print(f"[startup] regra de jornada 42h criada (vigência {work_rules.DEFAULT_RULE_FROM}).")
-        work_rules.sync_rules(session)
-        work_rules.sync_contracts(session)
-        rules = work_rules.list_rules(session)
+        engine_state.load_all(session)
+        rules = accounting.get_work_rules()
         print("[startup] regras de jornada: " + (", ".join(
             f"{r.effective_from}={r.weekday_minutes}min" for r in rules) or "somente legado 44h"))
-        # Recalcula registros migrados de versões antigas (effective NULL)
-        from app.application.records import backfill_missing_calculations
-        n = backfill_missing_calculations(session)
-        if n:
-            print(f"[startup] {n} registro(s) antigos recalculados para o modelo atual.")
+        # Recalcula registros migrados de versões antigas (effective NULL). Não-fatal: uma
+        # falha aqui nunca deve impedir o worker de subir.
+        try:
+            from app.application.records import backfill_missing_calculations
+            n = backfill_missing_calculations(session)
+            if n:
+                print(f"[startup] {n} registro(s) antigos recalculados para o modelo atual.")
+        except Exception as err:   # noqa: BLE001
+            session.rollback()
+            print(f"[startup] backfill ignorado: {type(err).__name__}: {err}")
     yield
 
 
-app = FastAPI(title="Ponto_Field", version="3.0.0", lifespan=lifespan)
+from app.application.engine_state import ensure_fresh  # noqa: E402
+
+# ensure_fresh mantém o estado do motor em dia entre workers (ver application/engine_state.py)
+app = FastAPI(title="Ponto_Field", version="3.0.0", lifespan=lifespan,
+              dependencies=[Depends(ensure_fresh)])
 
 app.add_middleware(
     CORSMiddleware,

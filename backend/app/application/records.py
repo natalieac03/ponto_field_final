@@ -32,17 +32,26 @@ def _ensure_owner(record: DailyRecord, identity: dict | None) -> None:
 def backfill_missing_calculations(session) -> int:
     """Recalcula registros vindos de versões antigas (effective_minutes NULL
     mas já fechados). Roda no startup; idempotente e barato."""
+    from sqlalchemy import and_, or_
     from sqlmodel import select
     from app.domain.models import Employee, Settings
+
+    # Sonda barata primeiro (1 consulta): no regime normal não há nada a recalcular e não
+    # vale gastar mais 2 idas ao banco (settings + colaboradores) a cada subida de worker.
+    # order_by(id): workers subindo juntos percorrem as linhas na mesma ordem (sem deadlock).
+    rows = session.exec(select(DailyRecord).where(
+        DailyRecord.effective_minutes == None,  # noqa: E711
+        or_(and_(DailyRecord.exit_time != None, DailyRecord.exit_time != ""),  # noqa: E711
+            and_(DailyRecord.abono_code != None, DailyRecord.abono_code != "")),  # noqa: E711
+    ).order_by(DailyRecord.id)).all()
+    if not rows:
+        return 0
 
     st = session.exec(select(Settings)).first()
     h1 = st.h1_minutes if st else 480
     h2 = st.h2_minutes if st else 240
     emps = {e.id: e for e in session.exec(select(Employee)).all()}
 
-    rows = session.exec(select(DailyRecord).where(
-        DailyRecord.effective_minutes == None,  # noqa: E711
-    )).all()
     fixed = 0
     for rec in rows:
         if not (rec.exit_time or rec.abono_code):
@@ -116,9 +125,9 @@ def get_by_employee(records: RecordRepository, employee_id: int) -> list[DailyRe
 
 def list_pending(records: RecordRepository) -> list[DailyRecord]:
     """Fila do gestor: lançamentos pendentes + pedidos de exclusão do colaborador."""
-    pend = records.list_by_status("pendente")
-    seen = {r.id for r in pend}
-    removals = [r for r in records.list_all() if r.removal_requested and r.id not in seen]
+    queue = records.list_pending_queue()      # 1 consulta (antes: 2, uma lendo a tabela inteira)
+    pend = [r for r in queue if r.status == "pendente"]
+    removals = [r for r in queue if r.status != "pendente"]
     return pend + removals
 
 

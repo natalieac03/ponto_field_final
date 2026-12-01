@@ -1,10 +1,15 @@
 """Implementações SQLModel das portas de repositório."""
+from sqlalchemy import or_
 from sqlmodel import Session, select
 
 from app.domain import accounting
 from app.domain.models import (
     ActivityLog, DailyRecord, Employee, EmployeeLeave, EmployeeShift, Settings,
 )
+
+
+# Nota: get_session usa expire_on_commit=False e o id vem do INSERT...RETURNING, então não é
+# preciso `refresh` após o commit (era uma ida e volta extra ao banco por escrita).
 
 
 class SqlEmployeeRepository:
@@ -29,14 +34,12 @@ class SqlEmployeeRepository:
     def add(self, emp: Employee) -> Employee:
         self.s.add(emp)
         self.s.commit()
-        self.s.refresh(emp)
         accounting.set_contract(emp.id, emp.contract_type)   # escopo da regra 42h
         return emp
 
     def update(self, emp: Employee) -> Employee:
         self.s.add(emp)
         self.s.commit()
-        self.s.refresh(emp)
         accounting.set_contract(emp.id, emp.contract_type)
         return emp
 
@@ -85,6 +88,23 @@ class SqlRecordRepository:
             .order_by(DailyRecord.date)
         ).all())
 
+    def list_between(self, start_iso: str, end_iso: str,
+                     employee_ids: list[int] | None = None) -> list[DailyRecord]:
+        """Registros com start_iso <= data <= end_iso (opcionalmente só destes colaboradores),
+        numa única consulta. Ordenado por id: em duplicatas (employee_id, date) o menor id vence."""
+        q = select(DailyRecord).where(DailyRecord.date >= start_iso, DailyRecord.date <= end_iso)
+        if employee_ids is not None:
+            q = q.where(DailyRecord.employee_id.in_(employee_ids))
+        return list(self.s.exec(q.order_by(DailyRecord.id)).all())
+
+    def list_pending_queue(self) -> list[DailyRecord]:
+        """Pendentes de aprovação + pedidos de exclusão, numa consulta só (data desc, id desc)."""
+        return list(self.s.exec(
+            select(DailyRecord)
+            .where(or_(DailyRecord.status == "pendente", DailyRecord.removal_requested == True))  # noqa: E712
+            .order_by(DailyRecord.date.desc(), DailyRecord.id.desc())
+        ).all())
+
     def list_by_status(self, status: str) -> list[DailyRecord]:
         return list(self.s.exec(
             select(DailyRecord)
@@ -95,13 +115,11 @@ class SqlRecordRepository:
     def add(self, rec: DailyRecord) -> DailyRecord:
         self.s.add(rec)
         self.s.commit()
-        self.s.refresh(rec)
         return rec
 
     def update(self, rec: DailyRecord) -> DailyRecord:
         self.s.add(rec)
         self.s.commit()
-        self.s.refresh(rec)
         return rec
 
     def delete(self, rec: DailyRecord) -> None:
@@ -119,13 +137,11 @@ class SqlSettingsRepository:
             s = Settings(std_minutes=480, h1_minutes=480, h2_minutes=240)
             self.s.add(s)
             self.s.commit()
-            self.s.refresh(s)
         return s
 
     def update(self, settings: Settings) -> Settings:
         self.s.add(settings)
         self.s.commit()
-        self.s.refresh(settings)
         return settings
 
     def journey_params(self) -> tuple[int, int]:
@@ -140,7 +156,6 @@ class SqlActivityLogRepository:
     def add(self, log: ActivityLog) -> ActivityLog:
         self.s.add(log)
         self.s.commit()
-        self.s.refresh(log)
         return log
 
     def list_since(self, since_iso: str) -> list[ActivityLog]:

@@ -360,6 +360,11 @@ cd ~/ponto-field/deploy
 ./restore.sh backups/che_AAAAMMDD_HHMMSS.db.gz
 ```
 
+> **Restaurou um snapshot/dump do Postgres (ex.: snapshot do Neon) com a API no ar?** Reinicie/redeploye
+> o `back` logo depois. A tabela `engine_state` (contador de versão do estado do motor) pode não existir
+> no backup; sem ela, escritas em calendário/folgas/escalas/regras/contratos dão erro 500 até a API
+> reiniciar — o boot recria a tabela e reaplica as migrações.
+
 ---
 
 ## Atualizar o sistema (nova versão)
@@ -469,15 +474,30 @@ Railway (a `DATABASE_URL` real aponta para o Neon). Podem ser deletados sem impa
   diferente. A `DATABASE_URL` no Railway já foi atualizada de acordo.
 
 ### Pendente / a avaliar
-- **Múltiplos workers do uvicorn:** o Custom Start Command do serviço "back" no Railway
-  hoje não usa `--workers` (single worker). Aumentar (ex.: `--workers 4`) melhora
-  throughput sob carga concorrente, mas exige atenção a dois pontos:
+- **Múltiplos workers do uvicorn:** em produção o `back` sobe com **4 workers** (o log mostra
+  `Started server process` 3–6; vem de `WEB_CONCURRENCY`/`--workers` no painel do Railway — esta
+  documentação dizia "single worker", o que estava desatualizado). Consequências já tratadas no código:
+  - **Estado do motor entre workers:** calendário, folgas, escalas, regras de jornada e tipo de contrato
+    ficam em memória de cada processo. Toda escrita nesses dados incrementa `engine_state.version`
+    na mesma transação e cada worker confere essa versão (1 SELECT, em segundo plano) a cada
+    `ENGINE_REFRESH_SECONDS` (padrão 5 s) e recarrega se mudou; a cada `ENGINE_FULL_RELOAD_SECONDS`
+    (padrão 300 s) recarrega mesmo sem mudança de versão (cobre SQL manual, ex.: rollback de
+    `work_rules.effective_from`). Defasagem máxima entre workers ≈ 5 s. `ENGINE_REFRESH_SECONDS=0`
+    desliga a checagem (testes).
+  - **Migração no boot:** `create_db_and_tables` só faz DDL se houver algo a migrar e, nesse caso,
+    serializa os workers com `pg_advisory_xact_lock`. Sem isso, 4 workers criando a mesma tabela
+    juntos davam `UniqueViolation` e derrubavam o contêiner (deploy de 01/12/2026).
+  - **Pool:** sem `pool_pre_ping` (uma ida e volta de ~0,4 s por checkout); a conexão ociosa há
+    mais de `DB_PING_IDLE_SECONDS` (15; `DB_CONNECT_TIMEOUT` 20) é testada antes do uso. `DB_POOL_SIZE` (5) e
+    `DB_MAX_OVERFLOW` (10) por worker.
   - o rate limiter de login (`backend/app/infrastructure/ratelimit.py`) é **em memória**
     e não é compartilhado entre processos — com N workers, o limite efetivo de tentativas
     de login sobe por um fator de até N;
   - com mais workers, cada um abre seu próprio pool de conexões SQLAlchemy — considerar
     trocar para o endpoint **pooled** do Neon (hostname com sufixo `-pooler`, backed por
     PgBouncer) para não esbarrar no limite de conexões do Neon.
+- **Latência Railway ↔ Neon:** o `back` roda em US West e o Neon em São Paulo; cada consulta
+  paga ~0,4 s. O maior ganho que sobra é colocar os dois na mesma região (decisão de infra/custo).
 - Guia oficial [Neon + Railway](https://neon.com/docs/guides/railway) cobre apenas a
   configuração básica da variável `DATABASE_URL` — não traz orientação sobre pooling,
   região ou autosuspend além do que já está descrito aqui.
