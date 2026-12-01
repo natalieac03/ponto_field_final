@@ -30,6 +30,15 @@ async def lifespan(app: FastAPI):
         sync_engine(session)
         sync_leaves(session)
         sync_shifts(session)
+        # Regras de jornada com vigência por data (42h desde 04/11/2026) + escopo por contrato
+        from app.application import work_rules
+        if work_rules.seed_default_rule(session):
+            print(f"[startup] regra de jornada 42h criada (vigência {work_rules.DEFAULT_RULE_FROM}).")
+        work_rules.sync_rules(session)
+        work_rules.sync_contracts(session)
+        rules = work_rules.list_rules(session)
+        print("[startup] regras de jornada: " + (", ".join(
+            f"{r.effective_from}={r.weekday_minutes}min" for r in rules) or "somente legado 44h"))
         # Recalcula registros migrados de versões antigas (effective NULL)
         from app.application.records import backfill_missing_calculations
         n = backfill_missing_calculations(session)

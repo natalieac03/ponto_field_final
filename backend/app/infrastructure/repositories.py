@@ -1,7 +1,10 @@
 """Implementações SQLModel das portas de repositório."""
 from sqlmodel import Session, select
 
-from app.domain.models import ActivityLog, DailyRecord, Employee, Settings
+from app.domain import accounting
+from app.domain.models import (
+    ActivityLog, DailyRecord, Employee, EmployeeLeave, EmployeeShift, Settings,
+)
 
 
 class SqlEmployeeRepository:
@@ -27,19 +30,28 @@ class SqlEmployeeRepository:
         self.s.add(emp)
         self.s.commit()
         self.s.refresh(emp)
+        accounting.set_contract(emp.id, emp.contract_type)   # escopo da regra 42h
         return emp
 
     def update(self, emp: Employee) -> Employee:
         self.s.add(emp)
         self.s.commit()
         self.s.refresh(emp)
+        accounting.set_contract(emp.id, emp.contract_type)
         return emp
 
     def delete(self, emp: Employee) -> None:
+        emp_id = emp.id
         for r in self.s.exec(select(DailyRecord).where(DailyRecord.employee_id == emp.id)).all():
             self.s.delete(r)
+        # Escalas e ausências do colaborador saem junto (senão um novo colaborador que
+        # reaproveite o id herdaria plantões/folgas do anterior).
+        for model in (EmployeeLeave, EmployeeShift):
+            for row in self.s.exec(select(model).where(model.employee_id == emp_id)).all():
+                self.s.delete(row)
         self.s.delete(emp)
         self.s.commit()
+        accounting.forget_employee(emp_id)
 
 
 class SqlRecordRepository:

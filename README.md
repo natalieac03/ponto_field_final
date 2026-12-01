@@ -25,9 +25,10 @@ celular em 4 toques, o gestor acompanha o banco de horas em tempo real e fecha o
 relatório pronto para imprimir e assinar.
 
 Nada de planilha manual nem conta de padeiro no fim do mês — as regras de jornada
-(44h semanais, escala de sábado, feriados, adicional noturno, horas extras) são aplicadas
-automaticamente. E **todo cálculo é feito na exibição**: nenhum dado histórico é reescrito
-quando uma regra muda, então ajustes valem retroativamente sem risco de corromper o passado.
+(jornada de 42h semanais desde 04/11/2026, plantão de sábado, feriados, adicional noturno,
+horas extras) são aplicadas automaticamente. O cálculo é feito na exibição, **dia a dia, pela
+regra vigente na data de cada dia** (tabela `work_rules`): uma regra nova só vale a partir da
+sua data de vigência e nunca reescreve dias anteriores.
 
 ---
 
@@ -61,15 +62,22 @@ quando uma regra muda, então ajustes valem retroativamente sem risco de corromp
 
 O motor classifica cada dia e compara o trabalhado com a referência esperada:
 
-| Tipo | Quando | Referência padrão |
-|:---:|---|:---:|
-| **H1** | Segunda a sexta | 8h00 |
-| **H2** | Sábado (escala) | 4h00 |
-| **H3** | Domingo e feriados | 0h00 |
+| Tipo | Quando | Até 03/11/2026 (legado 44h) | Desde 04/11/2026 (42h) |
+|:---:|---|:---:|:---:|
+| **H1** | Segunda a sexta | 8h00 (8h48 em semana sem escala) | **8h24** |
+| **H2** | Sábado | 4h00 se escalado | **8h24 se escalado (plantão)**, senão 0 |
+| **H3** | Domingo e feriados | 0h00 | 0h00 |
 
-> **Total: 44 horas semanais.** Os valores de H1 e H2 são configuráveis, e cada colaborador
-> pode ter jornada personalizada por dia da semana (meio período, folga fixa etc.), que tem
-> prioridade sobre o padrão.
+> **Regra 42h (empresa, desde 04/11/2026):** 8h24/dia em 5x2. Horários: 08:00–18:00 com intervalo
+> de 1h36, ou 07:30–17:09 com 1h15. O **plantão de sábado** (08:00–18:00) conta 8h24 e é compensado
+> por uma **folga compensatória** na sexta da semana seguinte (tipo de ausência `folga_comp` no
+> calendário; referência 0, não conta como férias). Vale para colaboradores **CLT** (ou sem contrato
+> informado) e para quem está escalado em plantões; os demais contratos seguem o legado.
+>
+> A regra fica na tabela `work_rules` (semeada no startup; `GET /settings/work-rules`). Os valores de
+> H1/H2 das Configurações são a regra **legada** e só afetam datas anteriores à vigência. A jornada
+> personalizada por colaborador (sem data) continua com prioridade sobre qualquer regra.
+> A virada de mês por escala (`BOUNDARY_WEEK_FROM`) vale só para o legado.
 
 Além do saldo simples, o sistema apura automaticamente:
 

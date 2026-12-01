@@ -36,10 +36,11 @@ export interface Employee extends WeeklySchedule, EmployeeProfileUpdate {
   termination_date: string | null;
 }
 
-export type LeaveKind = "ferias" | "licenca" | "folga";
+export type LeaveKind = "ferias" | "licenca" | "folga" | "folga_comp";
 
 export const LEAVE_KIND_LABEL: Record<LeaveKind, string> = {
   ferias: "🏖 Férias", licenca: "📋 Licença", folga: "😴 Folga programada",
+  folga_comp: "🔁 Folga compensatória (plantão)",
 };
 
 export interface VacationReportRecord {

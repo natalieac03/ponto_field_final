@@ -28,12 +28,102 @@ _CAL_KINDS: dict[str, str] = {}            # data → feriado | facultativo | ev
 
 # Ausências programadas por colaborador: {employee_id: {data_iso: rótulo}}
 _LEAVES: dict[int, dict[str, str]] = {}
+# Subconjunto das ausências que são FOLGA COMPENSATÓRIA de plantão: {employee_id: {datas}}
+_COMP_OFF: dict[int, set[str]] = {}
 
 
-def set_leaves(leaves: dict[int, dict[str, str]]) -> None:
-    """Instalado no startup e a cada mudança de férias/licença."""
-    global _LEAVES
+def set_leaves(leaves: dict[int, dict[str, str]],
+               comp_off: dict[int, set[str]] | None = None) -> None:
+    """Instalado no startup e a cada mudança de férias/licença/folga compensatória."""
+    global _LEAVES, _COMP_OFF
     _LEAVES = {int(k): dict(v) for k, v in leaves.items()}
+    _COMP_OFF = {int(k): set(v) for k, v in (comp_off or {}).items()}
+
+
+def is_comp_off(employee_id: int | None, iso_date: str) -> bool:
+    """Este dia é folga compensatória (de plantão de sábado) para o colaborador?"""
+    if employee_id is None:
+        return False
+    return iso_date in _COMP_OFF.get(int(employee_id), set())
+
+
+# ── Regras de jornada com VIGÊNCIA POR DATA ──────────────────────────────────
+# Sem regra instalada (ou data anterior à 1ª vigência) vale a regra LEGADA (44h,
+# parâmetros h1/h2 das Configurações). Cada dia usa a regra da PRÓPRIA data — nunca
+# a de hoje — então instalar uma regra nova não reescreve dias anteriores.
+@dataclass(frozen=True)
+class WorkRule:
+    effective_from: str                 # YYYY-MM-DD (inclusive)
+    weekday_minutes: int = 504          # seg-sex: 8h24 (42h/semana em 5x2)
+    saturday_shift_minutes: int = 504   # plantão de sábado: 8h24 (folga comp. na sexta seguinte)
+    alert_minutes: int = DAILY_ALERT_MINUTES
+    label: str = ""
+
+
+_RULES: list[WorkRule] = []
+# {employee_id: tipo de contrato}; ausente/None = tratado como CLT
+_CONTRACTS: dict[int, str | None] = {}
+
+
+def set_work_rules(rules: list[WorkRule]) -> None:
+    global _RULES
+    _RULES = sorted(rules, key=lambda r: r.effective_from)
+
+
+def set_contracts(contracts: dict[int, str | None]) -> None:
+    global _CONTRACTS
+    _CONTRACTS = {int(k): v for k, v in contracts.items()}
+
+
+def forget_employee(employee_id: int) -> None:
+    """Colaborador excluído: limpa escalas/ausências/contrato em memória (o id pode
+    ser reaproveitado pelo banco e não deve herdar o estado do anterior)."""
+    eid = int(employee_id)
+    _SHIFTS.pop(eid, None)
+    _LEAVES.pop(eid, None)
+    _COMP_OFF.pop(eid, None)
+    _CONTRACTS.pop(eid, None)
+
+
+def set_contract(employee_id: int, contract: str | None, remove: bool = False) -> None:
+    """Atualiza o contrato de UM colaborador (cadastro/edição/exclusão), sem reler tudo."""
+    if remove:
+        _CONTRACTS.pop(int(employee_id), None)
+    else:
+        _CONTRACTS[int(employee_id)] = contract
+
+
+def rule_for(iso_date: str) -> WorkRule | None:
+    """Regra vigente NA DATA (a de maior effective_from <= data); None = legado."""
+    found = None
+    for r in _RULES:
+        if r.effective_from <= iso_date:
+            found = r
+        else:
+            break
+    return found
+
+
+def rule_applies(employee_id: int | None, iso_date: str) -> WorkRule | None:
+    """Regra que vale para o colaborador na data: CLT (ou contrato não informado)
+    e quem está escalado em plantões. Demais contratos seguem o legado."""
+    rule = rule_for(iso_date)
+    if rule is None or employee_id is None:
+        return rule
+    contract = _CONTRACTS.get(int(employee_id))
+    if contract in (None, "CLT"):
+        return rule
+    # Contrato fora da CLT entra a partir da SEMANA do 1º plantão na vigência — um
+    # plantão futuro não reclassifica retroativamente os dias já fechados.
+    firsts = [d for d in shift_days(employee_id) if d >= rule.effective_from]
+    if firsts and iso_date >= week_bounds(min(firsts))[0]:
+        return rule
+    return None
+
+
+def daily_alert_minutes(employee_id: int | None, iso_date: str) -> int:
+    rule = rule_applies(employee_id, iso_date)
+    return rule.alert_minutes if rule else DAILY_ALERT_MINUTES
 
 
 def leave_days(employee_id: int | None) -> dict[str, str]:
@@ -137,6 +227,14 @@ def employee_reference(employee_id: int | None, iso_date: str, abono: str | None
         return 0
 
     wd = date_cls.fromisoformat(iso_date).weekday()   # 0=seg … 6=dom
+
+    # Regra 42h (vigência por data): dia útil fixo; sábado só em plantão; a virada
+    # de mês e a redistribuição semanal não existem aqui (todo dia útil = 8h24).
+    rule = rule_applies(employee_id, iso_date)
+    if rule is not None:
+        if wd < 5:
+            return rule.weekday_minutes
+        return rule.saturday_shift_minutes if (wd == 5 and has_shift(employee_id, iso_date)) else 0
 
     # Semana de virada (regra legada): fixo. A partir da data de corte, segue o
     # fluxo normal abaixo — week_has_shift/has_shift olham datas, não o mês, então
@@ -313,7 +411,12 @@ def compute_day(
         shortfall = 0
         is_sunday = date_cls.fromisoformat(iso_date).weekday() == 6
         is_mandatory_holiday = calendar_kind(iso_date) == "feriado"
-        dobra = is_sunday or is_mandatory_holiday or on_leave or (abono in ABONO_FOLGA)
+        # Folga compensatória de plantão NÃO é descanso semanal (DSR): trabalhar
+        # nela é extra normal (50%). Férias/licença/folga programada seguem em dobro.
+        # (Classificação a confirmar com DP/jurídico.)
+        comp_off = is_comp_off(employee_id, iso_date)
+        dobra = (is_sunday or is_mandatory_holiday or (on_leave and not comp_off)
+                 or (abono in ABONO_FOLGA))
         extra50 = 0 if dobra else worked
         extra100 = worked if dobra else 0
     else:
@@ -337,5 +440,5 @@ def compute_day(
         extra100=extra100,
         night=night,
         night_bonus=night_bonus,
-        over_limit=worked > DAILY_ALERT_MINUTES,
+        over_limit=worked > daily_alert_minutes(employee_id, iso_date),
     )

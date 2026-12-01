@@ -130,8 +130,9 @@ function DashboardPage({ report, summaries, scope }: {
       </View>
 
       <Text style={styles.legend}>
-        Tipos de dia: H1 = dia útil (8h) · H2 = sábado (4h) · H3 = domingo/feriado. Saldo = trabalhado efetivo − referência,
-        acumulado por calendário. Saldo negativo em fim de semana não trabalhado é esperado (H2 = 4h de referência).
+        Tipos de dia: H1 = dia útil · H2 = sábado · H3 = domingo/feriado. Referência por vigência: até 03/11/2026, 44h
+        semanais (8h dia útil, sábado escalado 4h); desde 04/11/2026, 42h semanais (8h24 seg–sex; plantão de sábado 8h24,
+        compensado por folga na sexta seguinte). Saldo = trabalhado efetivo − referência, acumulado por calendário.
       </Text>
 
       <SignatureBlock />

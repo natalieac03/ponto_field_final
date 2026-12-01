@@ -32,7 +32,7 @@ const leaveLabel = (kind: string): string =>
   (LEAVE_KIND_LABEL[kind as keyof typeof LEAVE_KIND_LABEL] ?? kind).replace(/^\p{Emoji}\s*/u, "");
 
 // Versão curta p/ caber na coluna "Afastamento" da tabela-resumo sem quebrar linha.
-const LEAVE_LABEL_SHORT: Record<string, string> = { ferias: "Férias", licenca: "Licença", folga: "Folga" };
+const LEAVE_LABEL_SHORT: Record<string, string> = { ferias: "Férias", licenca: "Licença", folga: "Folga", folga_comp: "Folga comp." };
 const leaveLabelShort = (kind: string): string => LEAVE_LABEL_SHORT[kind] ?? leaveLabel(kind);
 
 function SummaryPage({ report }: { report: VacationReport }) {

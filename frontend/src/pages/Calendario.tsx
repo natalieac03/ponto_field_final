@@ -137,7 +137,7 @@ export function Calendario() {
             📋 Marcar escala
           </button>
           <button className="btn btn-secondary btn-sm" onClick={() => setLeaveModal(true)}>
-            🏖 Marcar férias
+            🏖 Férias / licença / folga
           </button>
           <button className="btn btn-secondary btn-sm"
             onClick={() => suggestions ? setSuggestions(null) : api.getHolidaySuggestions(year).then(setSuggestions)}>
@@ -195,9 +195,9 @@ export function Calendario() {
                   </span>
                 )}
                 {leaveByDate[dt]?.length > 0 && (
-                  <span title={`Férias: ${leaveByDate[dt].join(", ")}`}
+                  <span title={`Ausência: ${leaveByDate[dt].join(", ")}`}
                     style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
-                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} de férias`}</span>
+                    🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} ausentes`}</span>
                   </span>
                 )}
               </button>
@@ -310,7 +310,7 @@ export function Calendario() {
                           <td>
                             <button className="btn btn-danger btn-sm"
                               onClick={async () => {
-                                if (!(await confirmDialog(`Remover as férias de ${empName(lv.employee_id)}?`, { danger: true }))) return;
+                                if (!(await confirmDialog(`Remover a ausência (${LEAVE_KIND_LABEL[lv.kind] ?? lv.kind}) de ${empName(lv.employee_id)}?`, { danger: true }))) return;
                                 try { await api.deleteLeave(lv.id); loadLeaves(); flash("Período removido."); }
                                 catch (e) { flash(e instanceof Error ? e.message : "Erro."); }
                               }}>Remover</button>
@@ -400,7 +400,7 @@ function DayModal({ date, existing, shiftNames, leaveNames, onClose, onSaved }: 
               <span key={`lv-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(13,148,136,0.10)", border: "1px solid rgba(13,148,136,0.35)",
                 color: "#0d9488", borderRadius: "var(--radius-lg)", padding: "6px 12px", fontSize: 12, fontWeight: 600 }}>
-                🏖 {n} — férias
+                🏖 {n} — ausente
               </span>
             ))}
           </div>
@@ -517,7 +517,9 @@ function ShiftModal({ employees, onClose, onSaved }: {
   return (
     <Modal title="📋 Marcar escala" onClose={onClose} maxWidth={440}>
       <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 16, lineHeight: 1.5 }}>
-        Dia escalado conta como <strong>jornada normal</strong> (sábado = 4h, semana passa a 8h/dia).
+        Dia escalado conta como <strong>jornada normal</strong>: desde 04/11/2026 o plantão de sábado vale
+        <strong> 8h24</strong> e deve ser compensado com <strong>folga compensatória</strong> na sexta da semana
+        seguinte (marque em “Férias / licença → Folga compensatória”). Antes dessa data, sábado escalado = 4h.
         Sem escala, o sábado trabalhado vira <strong>extra 50%</strong> (a dobra de 100% é exclusiva
         de domingo e feriado não facultativo).
       </div>

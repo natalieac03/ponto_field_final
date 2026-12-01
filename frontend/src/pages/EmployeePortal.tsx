@@ -712,7 +712,10 @@ export function EmployeePortal({ employee, onLogout }: Props) {
   const liveWorked = todayRecord && state !== "none" && state !== "exited"
     ? calcWorked(todayRecord.entry_time ?? nowHHMM(), nowHHMM(), brkDuration(todayRecord.break_start, todayRecord.break_end))
     : todayRecord?.worked_minutes ?? null;
-  const liveOT = liveWorked !== null ? liveWorked - stdMin : null;
+  // Referência do dia vem do servidor (regra vigente na data: 8h24 desde 04/11/2026);
+  // std_minutes global só serve de fallback quando o registro ainda não existe.
+  const dayRefMin = todayRecord?.standard_minutes ?? stdMin;
+  const liveOT = liveWorked !== null ? liveWorked - dayRefMin : null;
 
   const buttons = [
     {

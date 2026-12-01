@@ -142,7 +142,7 @@ function ScheduleModal({ employee, defaultMinutes, onClose, onSaved }: ScheduleM
           borderRadius: 10, padding: "10px 12px", marginBottom: 16, fontSize: 11.5,
           color: "var(--muted)", lineHeight: 1.5 }}>
           💡 Preencha só os dias em que este colaborador foge da jornada padrão da empresa
-          (<strong>{fmtMinAsHours(defaultMinutes)}</strong>/dia, 44h semanais) — meio período, folga fixa etc.
+          (<strong>{fmtMinAsHours(defaultMinutes)}</strong>/dia na regra legada) — meio período, folga fixa etc. A jornada personalizada vale para todas as datas e tem prioridade sobre a regra de 42h.
           Deixe em branco para usar o padrão, ou digite <strong>0</strong> para folga.
           Escala de sábado <strong>não</strong> se configura aqui — marque na aba <strong>Calendário → 📋 Marcar escala</strong>.
         </div>
@@ -405,12 +405,15 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
       )}
 
       <div className="card">
-        <div className="card-title">Jornada semanal padrão</div>
+        <div className="card-title">Jornada semanal padrão (regra legada 44h)</div>
         <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 14 }}>
-          Referência do banco de horas para quem não tem jornada personalizada. Domingos/feriados não têm referência.
+          Vale somente para datas <strong>anteriores a 04/11/2026</strong> e para contratos fora da regra nova.
+          Desde 04/11/2026 a jornada é de <strong>42h semanais (8h24 seg–sex)</strong>; o plantão de sábado
+          conta 8h24 e é compensado por folga na sexta seguinte. Alterar os valores abaixo recalcula o histórico
+          anterior a essa data. Domingos/feriados não têm referência.
         </p>
         <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
-          <button className="btn btn-secondary btn-sm" onClick={() => applyPreset("8", "4")}>↺ Restaurar 44h padrão (8h seg–sex + 4h sáb)</button>
+          <button className="btn btn-secondary btn-sm" onClick={() => applyPreset("8", "4")}>↺ Restaurar legado 44h (8h seg–sex + 4h sáb)</button>
         </div>
         <div className="form-grid">
           <div className="form-group">
