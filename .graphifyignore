@@ -1,0 +1,20 @@
+# graphify: ruido e artefatos pesados
+node_modules/
+obj/
+bin/
+build/
+dist/
+.venv/
+venv/
+__pycache__/
+.dart_tool/
+.godot/
+.vs/
+*.bak
+*.fdb
+*.gdb
+*.zip
+*.rar
+*.7z
+*.csv
+*.log

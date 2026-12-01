@@ -51,3 +51,6 @@ site/
 
 # ── Lock de skills (gerado localmente) ──────────────────
 skills-lock.json
+
+# ── Graphify (cache local regeneravel; o grafo em graphify-out/ e versionado) ──
+graphify-out/cache/
