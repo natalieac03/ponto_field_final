@@ -74,6 +74,15 @@ export default function App() {
     }
   }, [session?.role]);
 
+  // Os selos das abas (Aprovações/Pendências) eram carregados só no login e ficavam
+  // desatualizados (ex.: aviso de pendência que continuava após o ajuste). Reconta ao trocar de aba.
+  useEffect(() => {
+    if (session?.role === "admin") {
+      loadPending();
+      loadPendingPunches();
+    }
+  }, [adminTab]);
+
   // Persiste a sessão (sobrevive a refresh) — o token fica no client (localStorage).
   useEffect(() => {
     if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
