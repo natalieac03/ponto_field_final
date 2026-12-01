@@ -420,6 +420,12 @@ export function Calendario() {
   );
 }
 
+// Atalhos de folga no modal do dia: ocupam a largura toda e quebram linha (nomes longos)
+const shortcutBtn: React.CSSProperties = {
+  width: "100%", justifyContent: "flex-start", textAlign: "left",
+  whiteSpace: "normal", height: "auto", lineHeight: 1.35, padding: "8px 12px",
+};
+
 function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNames, onMarkComp, onClose, onSaved }: {
   date: string; existing: CalendarDay | null; shiftNames: string[]; leaveNames: string[];
   compNames: string[]; pendingNames: { id: number; name: string }[];
@@ -495,12 +501,12 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
         <label>Folga compensatória</label>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {pendingNames.map(p => (
-            <button key={p.id} className="btn btn-secondary btn-sm" style={{ textAlign: "left" }}
+            <button key={p.id} className="btn btn-secondary btn-sm" style={shortcutBtn}
               onClick={() => onMarkComp({ employeeId: p.id, shiftDate: date })}>
               🔁 {p.name} — plantão sem folga: marcar em {brDate(suggestedCompOffDate(date))} ({weekdayName(suggestedCompOffDate(date)).slice(0, 3)})
             </button>
           ))}
-          <button className="btn btn-secondary btn-sm" style={{ textAlign: "left" }}
+          <button className="btn btn-secondary btn-sm" style={shortcutBtn}
             onClick={() => onMarkComp({ date })}>
             🔁 Marcar folga compensatória em {d}/{m}
           </button>
