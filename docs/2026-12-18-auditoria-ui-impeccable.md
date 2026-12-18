@@ -6,6 +6,8 @@ Data: 18/12/2026 · Branch `impeccable/auditoria-ui` · Modo: Operate (app de ta
 
 - **Renderizado:** detector `impeccable detect` na URL `http://localhost:5173` (1280x800 e 390x844), sem achados; medição por JavaScript a 375px (tamanho de alvo, overflow, texto pequeno). Dados reais não foram usados: o backend não está no ar, então as telas abriram vazias.
 - **Leitura de código (não renderizado):** tudo o mais, incluindo `EmployeePortal` (bater ponto), calendário, modais e os dois temas. Os achados abaixo marcados "código" precisam de conferência visual com dados antes de corrigir.
+- A aba do painel mostrava o shell do administrador (há sessão salva nela); o navegador do detector não tem essa sessão, então o "0 achados" vale só para a tela sem sessão. "Sem overflow a 375px" vale só para o shell vazio. As notas de Responsivo e Tema são provisórias.
+- Contraste foi calculado por script (WCAG) sobre os tokens de `index.css`, nos dois temas; não foi medido em tela com dados.
 - O detector só vê o que o navegador renderiza sem login e sem API. Por isso "0 achados" no detector não vale como aprovação das telas internas.
 - O verificador por regex sobre `frontend/src` (49 arquivos) também deu 0 achados, mas ele não roda as regras de contraste e texto pequeno.
 - Nada foi alterado no código do app. `audit-storage write` não foi rodado (relatório fica só neste arquivo).
@@ -14,12 +16,18 @@ Data: 18/12/2026 · Branch `impeccable/auditoria-ui` · Modo: Operate (app de ta
 
 | # | Dimensão | Nota | Achado principal |
 |---|----------|:----:|------------------|
-| 1 | Acessibilidade | 2 | Rótulos de formulário sem vínculo com o campo; mensagens sem `aria-live` |
+| 1 | Acessibilidade | 2 | Contraste do tema claro falha (verde e azul-info); rótulos sem vínculo; mensagens sem `aria-live` |
 | 2 | Desempenho | 1 | PNGs de 1 a 2,4 MB cada e bundle JS único de 1,8 MB |
-| 3 | Tema | 3 | Tokens e tema escuro existem; cores fixas em vários TSX |
-| 4 | Responsivo | 3 | Sem overflow a 375px; alvos de toque pequenos (26 e 35 px) |
+| 3 | Tema (provisória) | 2 | Tokens e tema escuro existem; badges fixos falham no escuro; cores fixas em vários TSX |
+| 4 | Responsivo (provisória) | 3 | Sem overflow a 375px; alvos de toque pequenos (26 e 35 px) |
 | 5 | Integridade de implementação | 3 | Sistema coerente (tokens, Modal, Alert); estilos inline duplicados |
-| | **Total** | **12/20** | Aceitável: trabalho relevante em desempenho e acessibilidade |
+| | **Total** | **11/20** | Aceitável: trabalho relevante em desempenho, contraste e acessibilidade |
+
+## Resumo executivo
+
+- Nota 11/20 (Aceitável). Achados: 0 P0, 4 P1, 5 P2, 3 P3.
+- Top 4: (1) PNGs de 1 a 2,4 MB (o logo do cabeçalho baixa 2.047 KB, medido); (2) contraste do verde e do azul-info no tema claro e dos badges no escuro; (3) rótulos sem vínculo com o campo; (4) confirmação do ponto sem `role`/`aria-live`.
+- Próximo passo: subir o backend local com dados de teste (precisa de OK, ver fim do relatório) para renderizar as telas internas e confirmar os itens marcados "código".
 
 ## Veredito de integridade
 
@@ -30,27 +38,34 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 ### P1: maior impacto
 
 **P1.1 PNGs de 1 a 2,4 MB no carregamento (desempenho, renderizado em `dist`, leitura de código)**
-- Local: `frontend/imagens/*.png` (`desenho_claro.png` 2,4 MB, `breakout_claro.png` 2,1 MB, `logo_claro.png` 2,1 MB, `ICON_ADM_claro.png` 1,4 MB, `breakin.png` 1,4 MB, mais de uma dúzia na faixa de 1 MB), importados em `frontend/src/assets.ts:9-30`.
-- Impacto: o colaborador abre o app no celular, em campo, com 4G fraco. O logo exibido a 220 px (`Landing.tsx:167-172`) pesa 2 MB; a tela de ponto carrega os quatro ícones de batida em PNG grande. É o maior custo de abertura do app.
+- Local: `frontend/imagens/*.png` (`desenho_claro.png` 2,4 MB, `breakout_claro.png` 2,1 MB, `logo_claro.png` 2,1 MB, `ICON_ADM_claro.png` 1,4 MB, `breakin.png` 1,4 MB, os 8 maiores têm entre 1,2 e 2,4 MB), referenciados em `frontend/src/assets.ts:9-30`. Medido no navegador: só o logo do cabeçalho carregou (`logo_claro.png`, 2.047 KB). O peso dos demais, ao renderizar, vem do tamanho do arquivo (não medido em rede).
+- Impacto: o colaborador abre o app no celular, em campo, com 4G fraco. O logo exibido a 220 px (`Landing.tsx:167-172`) pesa 2 MB; a tela de ponto usa os ícones de batida (`clockin`, `breakin`, `breakout`, `clockout`, de 1 a 2 MB cada pelo tamanho do arquivo). É o maior custo de abertura do app.
 - Correção: reexportar em WebP/AVIF ou PNG otimizado na largura exibida (2x), alvo abaixo de 60 KB por ícone; o logo em SVG se houver vetor. Manter os nomes ou ajustar `assets.ts`.
 - Comando: `/impeccable optimize`.
 
 **P1.2 Rótulos de campo sem vínculo (acessibilidade, código)**
-- Local: 81 usos de `<label>` sem `htmlFor` nem campo aninhado e 0 com `htmlFor` (ex.: `EmployeePortal.tsx:268-271`, `:248`, `:291`; padrão repetido em `Configuracoes`, `EmployeeFormModal`, `Calendario`).
+- Local: 81 `<label>` sem atributo e 0 com `htmlFor`. Amostra lida (`EmployeePortal.tsx:247-248`, `:268-271`): o rótulo é irmão do campo, sem `htmlFor` e sem aninhar. Arquivos com o padrão: `EmployeePortal` (15), `EmployeeFormModal` (11), `Calendario` (10), `Configuracoes` (10), `RelatorioMensal` (8), `EditRecordModal` (7), `LeaveModal` (5), `Landing` (4) e mais quatro. Só a amostra foi lida; nos demais vale a contagem de `<label>` sem atributo.
 - Impacto: leitor de tela não anuncia o nome do campo; clicar no texto não foca o campo; em celular o alvo de toque do rótulo é perdido. WCAG 1.3.1, 3.3.2, 4.1.2.
 - Correção: um componente `Field` (rótulo + `id` gerado por `useId`) usado nos formulários, ou aninhar o campo dentro do `<label>`. Inputs sem rótulo (data em `EmployeePortal.tsx:248`, campos de `Configuracoes`) ganham `aria-label`.
 - Comando: `/impeccable harden`.
 
 **P1.3 Mensagens de erro e sucesso não são anunciadas (acessibilidade, código)**
-- Local: `components/Alert.tsx:8` (`<div className="alert">` sem `role`) e `alert alert-error/success` inline em `EmployeePortal.tsx:260, 323-324, 390`.
-- Impacto: ao bater o ponto, o resultado ("Entrada registrada" ou erro) aparece só visualmente; usuário de leitor de tela não sabe se registrou. Em campo, quem não vê a confirmação pode bater duas vezes. WCAG 4.1.3.
+- Local: `components/Alert.tsx:8` (`<div className="alert">` sem `role`); feedback da batida em `EmployeePortal.tsx:547` (`showFeedback`, some após `FEEDBACK_DURATION_MS`) exibido em `:871` como `<div className="alert alert-...">` sem `role`; erros do lançamento retroativo em `:323-324, 390`. Nenhum `role="alert"`, `role="status"` ou `aria-live` em todo `src` (busca).
+- Impacto: o resultado da batida aparece só visualmente e some sozinho; usuário de leitor de tela não sabe se registrou. WCAG 4.1.3. O risco de batida dupla é hipótese, não verificado.
 - Correção: `role="alert"` para erro e `role="status"` (`aria-live="polite"`) para sucesso em `Alert`; trocar os `div` inline por `<Alert>`.
 - Comando: `/impeccable harden`.
+
+**P1.4 Contraste insuficiente (acessibilidade e tema, calculado sobre os tokens)**
+- Tema claro, texto pequeno sobre `--surface` branco: `--success #16a34a` 3,30:1 (usado em `.badge-pos` `index.css:434`, `.alert-success` `:497`, `.stat-value.pos` `:232`); `--info #0ea5e9` 2,77:1 (token; não achei uso como cor de texto em `index.css`, conferir nos TSX). Mínimo AA 4,5:1 (3:1 só para texto grande). WCAG 1.4.3.
+- Badges com cor fixa nos TSX, calculados sobre o fundo semitransparente: `#b45309` ("Lançamento", `PendingApprovals.tsx:94`, `PendingPunches.tsx:71`) 4,49:1 no claro e 2,49:1 no escuro; `#dc2626` ("Exclusão", "Falta") 4,01:1 no claro e 3,26:1 no escuro; `#0284c7` (abono, `PendingApprovals.tsx:101`) 3,64:1 no claro e 3,40:1 no escuro.
+- Passam: `--text` (18,3 claro, 14,4 escuro), `--muted` (5,05 e 6,80), `--accent` (5,17 e 6,07), `--danger` (4,83 e 5,94) e `--success`/`--info` no tema escuro (8,4 e 7,9). Botão branco sobre `--btn-solid #2563eb`: 5,17.
+- Correção: escurecer `--success` no tema claro (por exemplo `#15803d`) e `--info` (`#0369a1`) e validar de novo; trocar os hex dos badges por tokens com par claro/escuro.
+- Comando: `/impeccable colorize`.
 
 ### P2
 
 **P2.1 Alvos de toque abaixo do recomendado (responsivo, renderizado a 375px)**
-- `.theme-seg-compact` 26x26 px (`index.css:1512-1530`; passa o mínimo AA de 24 px, mas falha o recomendado de 44 px) e `.tab` com 35 px de altura (`index.css:138-160`, padding 10px 16px). Botões `btn` e inputs não foram medidos em tela cheia (sem login).
+- `.theme-seg-compact` 26x26 px (`index.css:1512-1530`; passa o mínimo AA de 24 px, mas falha o recomendado de 44 px) e `.tab` com 35 px de altura (`index.css:138-160`, padding 10px 16px), medidos no shell do administrador. Botões `btn` e inputs do portal do colaborador não foram medidos (sem login).
 - Correção: `min-height: 44px` nas abas e nos botões de ação do celular; segmentos do tema com 36 a 44 px via `@media (pointer: coarse)`.
 - Comando: `/impeccable adapt`.
 
@@ -59,10 +74,10 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 - Correção: `import()` dinâmico de `generate` no clique de "Baixar PDF" e `React.lazy` para as páginas de administrador.
 - Comando: `/impeccable optimize`.
 
-**P2.3 Texto funcional de 9 a 11 px (acessibilidade, código)**
-- `index.css:216, 391, 427, 582, 887, 982, 995, 1323 (10px), 1331, 1346` (11 px; `.tag-abono` e etiquetas); inline em `Calendario.tsx:207` (9,5 px) e `:213` (9 px, escala), `:180` (11 px, dias da semana), `PendingApprovals.tsx:93-101`, `PendingPunches.tsx:70-71` (11 px).
-- Impacto: etiquetas de feriado e escala no calendário ficam ilegíveis no celular. Piso recomendado 11 px, ideal 12 px.
-- Correção: subir para 12 px; no calendário, mostrar o rótulo completo em tooltip e no detalhe do dia.
+**P2.3 Texto funcional abaixo de 11 px (acessibilidade, código)**
+- Só o que está abaixo de 11 px é achado (11 px é o piso do detector). CSS: `index.css:1323` (`.tag-abono`, 10 px). Inline `fontSize` de 9 a 10 px: `Calendario.tsx` 5 ocorrências (`:207` 9,5 px e `:213` 9 px, rótulos de feriado e escala), `CalendarioColaborador.tsx` 4, `Configuracoes.tsx` 2, `Landing.tsx` 1, `RelatorioMensal.tsx` 1.
+- Atenuante: `index.css:1546` oculta `.cal-tag-text` a 640 px, então no celular o calendário do gestor não mostra esse texto. `CalendarioColaborador.tsx` (visão do colaborador) não foi lido para ver o efeito no celular.
+- Correção: subir os itens abaixo de 11 px para 12 px; rótulo completo no tooltip.
 - Comando: `/impeccable typeset`.
 
 **P2.4 Cores fixas fora dos tokens (tema, código)**
@@ -71,12 +86,8 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 - Correção: mapear para `--danger`, `--success`, `--info` e uma `--warn` (hoje inexistente); `Badge` único em vez de `span` inline duplicado.
 - Comando: `/impeccable colorize`, depois `/impeccable extract`.
 
-**P2.5 Redução de movimento anula a animação inteira (acessibilidade, `index.css:89-100`)**
-- O bloco usa `animation-duration: 0.01ms !important` em tudo. Mantém o estado final, mas elimina também transições úteis de feedback (aceitável aqui por serem poucas); apenas revisar se houver animação de confirmação do ponto.
-- Comando: `/impeccable animate` (somente se for adicionar feedback de batida).
-
-**P2.6 Modal sem gerenciamento de foco (acessibilidade, `components/Modal.tsx:20-29`, `ConfirmDialog.tsx`, `ImageLightbox.tsx`)**
-- Há `role="dialog"`, `aria-modal` e Esc, mas sem `aria-labelledby`, sem mover o foco para dentro ao abrir e sem devolvê-lo ao fechar; modais inline em `EmployeePortal.tsx:71, 1147` e `Configuracoes.tsx:581` não têm `role` nem Esc. Lightbox não tem `role="dialog"`.
+**P2.5 Modal sem gerenciamento de foco (acessibilidade, `components/Modal.tsx:20-29`, `ConfirmDialog.tsx`, `ImageLightbox.tsx`)**
+- `Modal.tsx` tem `role="dialog"`, `aria-modal` e Esc, mas sem `aria-labelledby`, sem mover o foco para dentro ao abrir nem devolvê-lo ao fechar. `ConfirmDialog.tsx` usa o `Modal`, então herda isso. Modais inline em `EmployeePortal.tsx:71, 1147` e `Configuracoes.tsx:581` não têm `role`; `ImageLightbox` tem Esc (`:11`) mas não `role="dialog"`. Armadilha de foco não testada em tela.
 - Correção: aproveitar o `Modal` nos três inline; foco inicial no primeiro campo e retorno ao botão de origem; `aria-labelledby` no título.
 - Comando: `/impeccable harden`.
 
@@ -85,8 +96,6 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 - **P3.1 Abas do administrador sem semântica de abas** (`App.tsx`, `.tab`): botões sem `role="tablist"`/`aria-selected`; usar `aria-current="page"` se for navegação. `/impeccable harden`.
 - **P3.2 Fontes do Google no `<head>`** (`index.html:11`): bloqueia a primeira pintura e envia IP a terceiro; hospedar Sora e JetBrains Mono localmente (`font-display: swap`). `/impeccable optimize`.
 - **P3.3 Ícones por emoji** (`ActivityFeed`, badges, abas): renderizam diferente por sistema e não têm texto alternativo; marcar `aria-hidden` e manter o texto ao lado. `/impeccable polish`.
-- **P3.4 `input` oculto de `username` em `EmployeePortal.tsx:1281`** é intencional (gerenciador de senhas); manter, sem ação.
-- **P3.5 Imagem decorativa da Landing** (`Landing.tsx:163-166`) já tem `alt=""`: correto.
 
 ## Padrões sistêmicos
 
@@ -99,15 +108,26 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 - Tokens de cor, tema claro e escuro e tema "auto" funcionando (`theme.ts`, `ThemeToggle`).
 - `:focus-visible` global, `viewport` correto, `prefers-reduced-motion` tratado.
 - Sem overflow horizontal a 375 px; `Modal` com Esc; botão de logo com nome acessível; imagens com `alt` (a decorativa com `alt=""`).
-- CPF mascarado e `autoComplete` corretos nos campos de senha.
+- `autoComplete` correto nos campos de senha do portal (`EmployeePortal.tsx:1290-1314`).
+
+## Notas (não são achados)
+
+- `prefers-reduced-motion` com `0.01ms` global (`index.css:89-100`): mantém o estado final; aceitável enquanto o app tiver poucas animações de feedback.
+- `<input name="username">` oculto em `EmployeePortal.tsx:1281` é intencional (gerenciador de senhas).
+- Imagem decorativa da Landing com `alt=""` (`Landing.tsx:163-166`) está correta.
+- Não verificado: máscara de CPF em tela (fora do escopo visual desta auditoria).
+- Não foram criados cards no Trello nesta fase. A pasta `.impeccable/` não foi criada (config do modo ao vivo e `buildPath` ficaram sem definir).
 
 ## Ações recomendadas (ordem)
 
 1. [P1] `/impeccable optimize`: otimizar os PNGs de `frontend/imagens` e carregar PDF e páginas sob demanda (P1.1, P2.2, P3.2). Maior ganho para o celular em campo.
-2. [P1] `/impeccable harden`: componente `Field` com `id`/`htmlFor`, `role="alert"/"status"` no `Alert`, foco e `aria-labelledby` nos modais (P1.2, P1.3, P2.6, P3.1).
-3. [P2] `/impeccable adapt`: alvos de toque de 44 px em abas e botões do celular (P2.1).
-4. [P2] `/impeccable typeset`: piso de 12 px nas etiquetas e no calendário (P2.3).
-5. [P2] `/impeccable colorize` e `/impeccable extract`: cores fixas para tokens e `Badge` único (P2.4).
-6. [P3] `/impeccable polish` por último.
+2. [P1] `/impeccable colorize`: tokens de contraste (P1.4) e cores fixas dos badges (P2.4).
+3. [P1] `/impeccable harden`: componente `Field` com `id`/`htmlFor`, `role="alert"/"status"` no `Alert`, foco e `aria-labelledby` nos modais (P1.2, P1.3, P2.6, P3.1).
+4. [P2] `/impeccable adapt`: alvos de toque de 44 px em abas e botões do celular (P2.1).
+5. [P2] `/impeccable typeset`: piso de 12 px nas etiquetas e no calendário (P2.3).
+6. [P2] `/impeccable extract`: `Badge` único em vez de `span` inline (P2.4).
+7. [P3] `/impeccable polish` por último.
+
+Pergunta aberta: subir o backend local (venv, dependências e SQLite vazio, conforme o README) para renderizar as telas internas? Precisa de OK por ser instalação.
 
 Antes de aplicar, rodar a bateria de verificação do projeto (`npm run build` no frontend) só com OK do Marcos, e conferir visualmente com dados (copia de dados local) as telas marcadas como "código".
