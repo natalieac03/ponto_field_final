@@ -2,7 +2,19 @@
 
 Data: 18/12/2026 · Branch `impeccable/auditoria-ui` · Modo: Operate (app de tarefa; celular para o colaborador, desktop para o gestor) · Padrão de referência: WCAG 2.2 AA (sem padrão formal definido).
 
-## O que foi e o que não foi verificado
+## Atualização: passada renderizada com backend local (18/12/2026, 19:00)
+
+Com OK do Marcos, subi o backend em SQLite vazio (`che.db`, ignorado pelo git) e o front, criei dois colaboradores fictícios ("Teste Um", "Teste Dois") e testei o portal do colaborador a 375 px nos dois temas. Dados reais não foram usados. O que isso confirmou ou mudou:
+- **Detector na Landing (sem sessão), 1280x800 e 390x844:** 0 achados.
+- **P1.3 confirmado em tela:** ao tocar em Entrar, o aviso "Entrada registrada às 18:58 ✓" é `alert alert-success` sem `role` e sem `aria-live`.
+- **P1.2 confirmado em tela:** o campo "Observação" é exposto pelo placeholder, não pelo rótulo (o `<label>` aparece como elemento separado).
+- **P1.1 medido:** a sessão carregou `desenho_claro.png` 2.324 KB, `breakout_claro.png` 2.063 KB, `logo_claro.png` 2.047 KB (três vezes em requisições), `ICON_ADM_claro.png` 1.351 KB, `breakin_claro.png` 1.219 KB e `ICON_claro.png` 1.196 KB. Em contraste, `clockin_claro.png` e `clockout_claro.png` têm 68 e 70 KB: dá para chegar nesse tamanho nos outros.
+- **P1.4 ampliado (novo, medido no tema claro):** o botão ativo "Iniciar Intervalo" usa `#4a9eff` fixo (`EmployeePortal.tsx:738` e `:749`, também "Fim do Intervalo") sobre fundo azul claro: cerca de 2,4:1 em texto de 16 px. É o botão principal da tela de ponto no celular.
+- **P2.1 confirmado no portal do colaborador:** abas com 35 px de altura e seletor de tema com 26x26 px.
+- **P2.3 no portal:** o único texto abaixo de 12 px medido são as legendas de 11 px dos botões de ponto (passam o piso de 11 px).
+- Sem overflow horizontal a 375 px no portal. Não foram abertas as abas Meu Espelho, Registros, Atividades e Calendário, nem as telas do administrador com dados.
+
+## O que foi e o que não foi verificado (primeira passada)
 
 - **Renderizado:** detector `impeccable detect` na URL `http://localhost:5173` (1280x800 e 390x844), sem achados; medição por JavaScript a 375px (tamanho de alvo, overflow, texto pequeno). Dados reais não foram usados: o backend não está no ar, então as telas abriram vazias.
 - **Leitura de código (não renderizado):** tudo o mais, incluindo `EmployeePortal` (bater ponto), calendário, modais e os dois temas. Os achados abaixo marcados "código" precisam de conferência visual com dados antes de corrigir.
@@ -26,8 +38,9 @@ Data: 18/12/2026 · Branch `impeccable/auditoria-ui` · Modo: Operate (app de ta
 ## Resumo executivo
 
 - Nota 11/20 (Aceitável). Achados: 0 P0, 4 P1, 5 P2, 3 P3.
+- Passada renderizada do portal feita (ver atualização acima).
 - Top 4: (1) PNGs de 1 a 2,4 MB (o logo do cabeçalho baixa 2.047 KB, medido); (2) contraste do verde e do azul-info no tema claro e dos badges no escuro; (3) rótulos sem vínculo com o campo; (4) confirmação do ponto sem `role`/`aria-live`.
-- Próximo passo: subir o backend local com dados de teste (precisa de OK, ver fim do relatório) para renderizar as telas internas e confirmar os itens marcados "código".
+- Próximo passo: escolher quais correções aplicar (fase 2). Ainda sem renderizar: abas Meu Espelho, Registros, Atividades e Calendário do colaborador, e as telas do administrador com dados.
 
 ## Veredito de integridade
 
@@ -57,6 +70,7 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 
 **P1.4 Contraste insuficiente (acessibilidade e tema, calculado sobre os tokens)**
 - Tema claro, texto pequeno sobre `--surface` branco: `--success #16a34a` 3,30:1 (usado em `.badge-pos` `index.css:434`, `.alert-success` `:497`, `.stat-value.pos` `:232`); `--info #0ea5e9` 2,77:1 (token; não achei uso como cor de texto em `index.css`, conferir nos TSX). Mínimo AA 4,5:1 (3:1 só para texto grande). WCAG 1.4.3.
+- Botões de ponto: `#4a9eff` fixo (`EmployeePortal.tsx:738, 749`) no tema claro, cerca de 2,4:1 (medido em tela).
 - Badges com cor fixa nos TSX, calculados sobre o fundo semitransparente: `#b45309` ("Lançamento", `PendingApprovals.tsx:94`, `PendingPunches.tsx:71`) 4,49:1 no claro e 2,49:1 no escuro; `#dc2626` ("Exclusão", "Falta") 4,01:1 no claro e 3,26:1 no escuro; `#0284c7` (abono, `PendingApprovals.tsx:101`) 3,64:1 no claro e 3,40:1 no escuro.
 - Passam: `--text` (18,3 claro, 14,4 escuro), `--muted` (5,05 e 6,80), `--accent` (5,17 e 6,07), `--danger` (4,83 e 5,94) e `--success`/`--info` no tema escuro (8,4 e 7,9). Botão branco sobre `--btn-solid #2563eb`: 5,17.
 - Correção: escurecer `--success` no tema claro (por exemplo `#15803d`) e `--info` (`#0369a1`) e validar de novo; trocar os hex dos badges por tokens com par claro/escuro.
@@ -127,7 +141,5 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 5. [P2] `/impeccable typeset`: piso de 12 px nas etiquetas e no calendário (P2.3).
 6. [P2] `/impeccable extract`: `Badge` único em vez de `span` inline (P2.4).
 7. [P3] `/impeccable polish` por último.
-
-Pergunta aberta: subir o backend local (venv, dependências e SQLite vazio, conforme o README) para renderizar as telas internas? Precisa de OK por ser instalação.
 
 Antes de aplicar, rodar a bateria de verificação do projeto (`npm run build` no frontend) só com OK do Marcos, e conferir visualmente com dados (copia de dados local) as telas marcadas como "código".
