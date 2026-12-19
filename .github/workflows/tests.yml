@@ -1,6 +1,6 @@
 name: Testes
 
-# Backend (pytest) e build do frontend (tsc + vite) em todo push/PR.
+# Backend (pytest) e frontend (vitest + tsc + vite) em todo push/PR.
 on:
   push:
     branches: [main]
@@ -33,8 +33,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Instala e compila
+      - name: Instala, testa e compila
         working-directory: frontend
         run: |
           npm ci
+          npm test
           npm run build
