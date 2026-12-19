@@ -401,7 +401,7 @@ export function RelatorioMensal() {
                         <td>{r.employee_name}</td>
                         <td className="mono">
                           {r.day_type ?? "—"}
-                          {r.abono_code && <span style={{ marginLeft: 4, fontSize: 11, padding: "1px 5px", borderRadius: 10, background: "rgba(0,174,239,0.12)", color: "#0284c7" }}>{r.abono_code}</span>}
+                          {r.abono_code && <span style={{ marginLeft: 4, fontSize: 11, padding: "1px 5px", borderRadius: 10, background: "rgba(0,174,239,0.12)", color: "var(--info)" }}>{r.abono_code}</span>}
                         </td>
                         <td className="mono">{r.entry_time ?? "—"}</td>
                         <td className="mono">{r.break_start ?? "—"}</td>

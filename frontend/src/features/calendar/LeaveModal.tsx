@@ -65,8 +65,8 @@ export function LeaveModal({ employees, onClose, onSaved }: {
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Tipo</label>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <label id="grp-leavemodal-1">Tipo</label>
+        <div role="group" aria-labelledby="grp-leavemodal-1" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {(["ferias", "licenca", "folga", "folga_comp"] as LeaveKind[]).map(k => (
             <button key={k} onClick={() => setKind(k)}
               style={{ flex: 1, padding: "9px 6px", borderRadius: "var(--radius)", cursor: "pointer", fontSize: 12,

@@ -444,7 +444,7 @@ tr:hover td {
 
 .badge-zero {
   background: rgba(100, 116, 139, 0.12);
-  color: var(--muted);
+  color: var(--text);
 }
 
 .mono {
@@ -1328,12 +1328,12 @@ hr {
   padding: 1px 6px;
   border-radius: 10px;
   background: rgba(0, 174, 239, 0.14);
-  color: #0284c7;
+  color: var(--info);
   font-family: var(--font);
 }
 
 .tag-status { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
-.tag-status.pendente { background: rgba(245, 166, 35, 0.16); color: #b45309; }
+.tag-status.pendente { background: rgba(245, 166, 35, 0.16); color: var(--warn); }
 .tag-status.reprovado { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
 
 @media (max-width: 720px) {

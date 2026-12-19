@@ -10,7 +10,7 @@ const CATEGORY_STYLE: Record<AgendaItem["category"], { bg: string; fg: string; l
   escala: { bg: "rgba(124,58,237,0.10)", fg: "#7c3aed", label: "Escala" },
   leave: { bg: "rgba(13,148,136,0.10)", fg: "#0d9488", label: "Férias/licença" },
   feriado: { bg: "rgba(220,38,38,0.10)", fg: "#dc2626", label: "Feriado" },
-  facultativo: { bg: "rgba(245,166,35,0.14)", fg: "#b45309", label: "Facultativo" },
+  facultativo: { bg: "rgba(245,166,35,0.14)", fg: "var(--warn)", label: "Facultativo" },
   evento: { bg: "rgba(37,99,235,0.10)", fg: "#2563eb", label: "Evento" },
 };
 

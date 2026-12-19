@@ -336,9 +336,9 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
                       <div className="emp-name">{emp.name}</div>
                       {emp.is_admin && (
                         <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 20,
-                          background: "rgba(245,166,35,0.15)", color: "#b45309", letterSpacing: 0.4 }}>ADMIN</span>
+                          background: "rgba(245,166,35,0.15)", color: "var(--warn)", letterSpacing: 0.4 }}>ADMIN</span>
                       )}
-                      {emp.role && <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 12, background: "rgba(0,174,239,0.12)", color: "#0284c7" }}>{emp.role}</span>}
+                      {emp.role && <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 12, background: "rgba(0,174,239,0.12)", color: "var(--info)" }}>{emp.role}</span>}
                     </div>
                     <div className="emp-meta">
                       {recordCounts[emp.id] ?? 0} registro(s) &nbsp;·&nbsp;

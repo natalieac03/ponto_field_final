@@ -135,8 +135,8 @@ export function EmployeeFormModal({ employee, onClose, onSaved }: Props) {
 
         {isEdit && (
           <div className="form-group" style={{ marginBottom: 12 }}>
-            <label>Acesso</label>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <label id="grp-employeefo-1">Acesso</label>
+            <div role="group" aria-labelledby="grp-employeefo-1" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <span style={{ fontSize: 13, color: pwJustReset ? "var(--success)" : "var(--muted)" }}>
                 {hasPassword
                   ? "Senha definida"

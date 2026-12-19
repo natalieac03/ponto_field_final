@@ -268,8 +268,8 @@ function DayDetailModal({ date, existing, shiftNames, leaveNames, compNames, onC
     <Modal title={`📅 ${d}/${m}/${y}`} onClose={onClose} maxWidth={440}>
       {existing && (
         <div className="form-group" style={{ marginBottom: 16 }}>
-          <label>Marcação do dia</label>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: st!.color }}>
+          <label id="grp-calendario-1">Marcação do dia</label>
+          <div role="group" aria-labelledby="grp-calendario-1" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: st!.color }}>
             {st!.icon} {existing.label} — {st!.label}
             {existing.deduct_minutes !== undefined && (
               <span style={{ color: "var(--muted)", fontWeight: 500 }}>({fmtDeduct(existing.deduct_minutes)})</span>
@@ -280,8 +280,8 @@ function DayDetailModal({ date, existing, shiftNames, leaveNames, compNames, onC
 
       {hasEvents ? (
         <div className="form-group" style={{ marginBottom: 4 }}>
-          <label>Eventos do dia</label>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <label id="grp-calendario-2">Eventos do dia</label>
+          <div role="group" aria-labelledby="grp-calendario-2" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {shiftNames.map(n => (
               <span key={`sh-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(124,58,237,0.10)", border: "1px solid rgba(124,58,237,0.35)",

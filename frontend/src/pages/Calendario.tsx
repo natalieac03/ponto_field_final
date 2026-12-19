@@ -470,8 +470,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
 
       {hasEvents && (
         <div className="form-group" style={{ marginBottom: 16 }}>
-          <label>Eventos do dia</label>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <label id="grp-calendario-1">Eventos do dia</label>
+          <div role="group" aria-labelledby="grp-calendario-1" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {shiftNames.map(n => (
               <span key={`sh-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(124,58,237,0.10)", border: "1px solid rgba(124,58,237,0.35)",
@@ -498,8 +498,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
       )}
 
       <div className="form-group" style={{ marginBottom: 16 }}>
-        <label>Folga compensatória</label>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <label id="grp-calendario-2">Folga compensatória</label>
+        <div role="group" aria-labelledby="grp-calendario-2" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {pendingNames.map(p => (
             <button key={p.id} className="btn btn-secondary btn-sm" style={shortcutBtn}
               onClick={() => onMarkComp({ employeeId: p.id, shiftDate: date })}>
@@ -514,8 +514,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Tipo</label>
-        <div style={{ display: "flex", gap: 8 }}>
+        <label id="grp-calendario-3">Tipo</label>
+        <div role="group" aria-labelledby="grp-calendario-3" style={{ display: "flex", gap: 8 }}>
           {(Object.keys(KIND) as CalendarKind[]).map(k => (
             <button key={k} onClick={() => setKind(k)}
               style={{ flex: 1, padding: "9px 8px", borderRadius: "var(--radius)", cursor: "pointer", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font)",
@@ -537,8 +537,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
       </div>
 
       <div className="form-group" style={{ marginBottom: 14 }}>
-        <label>Abatimento</label>
-        <div style={{ display: "flex", gap: 8, marginBottom: partial ? 8 : 0 }}>
+        <label id="grp-calendario-4">Abatimento</label>
+        <div role="group" aria-labelledby="grp-calendario-4" style={{ display: "flex", gap: 8, marginBottom: partial ? 8 : 0 }}>
           <button onClick={() => setPartial(false)}
             style={{ flex: 1, padding: 9, borderRadius: "var(--radius)", cursor: "pointer", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font)",
               background: !partial ? "rgba(37,99,235,0.10)" : "var(--surface2)",
