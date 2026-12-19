@@ -82,8 +82,8 @@ export function CompOffModal({ employees, shifts, leaves, initial, onClose, onSa
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Colaborador *</label>
-        <select value={employeeId}
+        <label htmlFor="compoffmod-1">Colaborador *</label>
+        <select id="compoffmod-1" value={employeeId}
           onChange={e => pickEmployee(e.target.value === "" ? "" : Number(e.target.value))}>
           <option value="">— selecione —</option>
           {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
@@ -92,8 +92,8 @@ export function CompOffModal({ employees, shifts, leaves, initial, onClose, onSa
 
       {employeeId !== "" && (
         <div className="form-group" style={{ marginBottom: 12 }}>
-          <label>Plantão compensado (opcional)</label>
-          <select value={shiftDate} onChange={e => pickShift(e.target.value)}>
+          <label htmlFor="compoffmod-2">Plantão compensado (opcional)</label>
+          <select id="compoffmod-2" value={shiftDate} onChange={e => pickShift(e.target.value)}>
             <option value="">— data livre —</option>
             {plantoes.map(s => (
               <option key={s.id} value={s.date}>
@@ -110,8 +110,8 @@ export function CompOffModal({ employees, shifts, leaves, initial, onClose, onSa
       )}
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Data da folga *</label>
-        <input type="date" value={date}
+        <label htmlFor="compoffmod-3">Data da folga *</label>
+        <input id="compoffmod-3" type="date" value={date}
           onChange={e => { setDate(e.target.value); setDateTouched(true); setErr(""); }} />
         {dayName && (
           <div style={{ fontSize: 11.5, color: weekendPick ? "var(--danger, #dc2626)" : COMP_COLOR, marginTop: 4, fontWeight: 600 }}>
@@ -126,7 +126,7 @@ export function CompOffModal({ employees, shifts, leaves, initial, onClose, onSa
         )}
       </div>
 
-      {err && <div className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
+      {err && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
 
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
         <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>

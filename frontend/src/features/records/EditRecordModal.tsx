@@ -102,22 +102,22 @@ export function EditRecordModal({ record, onClose, onSaved, onAttachmentsChanged
       </p>
 
       <div className="form-grid">
-        <div className="form-group"><label>Entrada</label><input type="time" value={entry} onChange={e => setEntry(e.target.value)} /></div>
-        <div className="form-group"><label>Início intervalo</label><input type="time" value={bs} onChange={e => setBs(e.target.value)} /></div>
-        <div className="form-group"><label>Fim intervalo</label><input type="time" value={be} onChange={e => setBe(e.target.value)} /></div>
-        <div className="form-group"><label>Saída</label><input type="time" value={exit} onChange={e => setExit(e.target.value)} /></div>
+        <div className="form-group"><label htmlFor="editrecord-1">Entrada</label><input id="editrecord-1" type="time" value={entry} onChange={e => setEntry(e.target.value)} /></div>
+        <div className="form-group"><label htmlFor="editrecord-2">Início intervalo</label><input id="editrecord-2" type="time" value={bs} onChange={e => setBs(e.target.value)} /></div>
+        <div className="form-group"><label htmlFor="editrecord-3">Fim intervalo</label><input id="editrecord-3" type="time" value={be} onChange={e => setBe(e.target.value)} /></div>
+        <div className="form-group"><label htmlFor="editrecord-4">Saída</label><input id="editrecord-4" type="time" value={exit} onChange={e => setExit(e.target.value)} /></div>
       </div>
 
       <div className="form-group" style={{ marginTop: 12 }}>
-        <label>Abono</label>
-        <select value={abono} onChange={e => setAbono(e.target.value)}>
+        <label htmlFor="editrecord-5">Abono</label>
+        <select id="editrecord-5" value={abono} onChange={e => setAbono(e.target.value)}>
           {ABONOS.map(a => <option key={a.code} value={a.code}>{a.label}</option>)}
         </select>
       </div>
 
       <div className="form-group" style={{ marginTop: 12 }}>
-        <label>Observação <span style={{ color: "var(--muted)", fontWeight: 400 }}>({note.length}/{NOTE_MAX})</span></label>
-        <input type="text" maxLength={NOTE_MAX} value={note} onChange={e => setNote(e.target.value)} placeholder="Motivo da correção (opcional)" />
+        <label htmlFor="editrecord-6">Observação <span style={{ color: "var(--muted)", fontWeight: 400 }}>({note.length}/{NOTE_MAX})</span></label>
+        <input id="editrecord-6" type="text" maxLength={NOTE_MAX} value={note} onChange={e => setNote(e.target.value)} placeholder="Motivo da correção (opcional)" />
       </div>
 
       <div className="form-group" style={{ marginTop: 12 }}>
@@ -183,10 +183,10 @@ export function EditRecordModal({ record, onClose, onSaved, onAttachmentsChanged
           </>
         )}
 
-        {attError && <div className="alert alert-error" style={{ marginTop: 10 }}>{attError}</div>}
+        {attError && <div role="alert" className="alert alert-error" style={{ marginTop: 10 }}>{attError}</div>}
       </div>
 
-      {error && <div className="alert alert-error" style={{ marginTop: 12 }}>{error}</div>}
+      {error && <div role="alert" className="alert alert-error" style={{ marginTop: 12 }}>{error}</div>}
 
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18 }}>
         <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>

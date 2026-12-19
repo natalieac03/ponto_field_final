@@ -67,8 +67,8 @@ export function PendingPunches() {
                     <td>{p.employee_name}</td>
                     <td>
                       {p.kind === "falta"
-                        ? <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(220,38,38,0.12)", color: "#dc2626", whiteSpace: "nowrap" }}>⚠ Falta</span>
-                        : <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(245,166,35,0.16)", color: "#b45309", whiteSpace: "nowrap" }}>⏳ Em aberto</span>}
+                        ? <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(220,38,38,0.12)", color: "var(--danger-text)", whiteSpace: "nowrap" }}>⚠ Falta</span>
+                        : <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(245,166,35,0.16)", color: "var(--warn)", whiteSpace: "nowrap" }}>⏳ Em aberto</span>}
                     </td>
                     <td className="mono">{p.entry_time ?? "—"}</td>
                   </tr>

@@ -166,7 +166,7 @@ export function Calendario() {
         </div>
       </div>
 
-      {msg && <div className="alert alert-success" style={{ marginBottom: 12 }}>{msg}</div>}
+      {msg && <div role="status" className="alert alert-success" style={{ marginBottom: 12 }}>{msg}</div>}
 
       <div className="card">
         <div className="card-title">Calendário — clique num dia para marcar</div>
@@ -529,8 +529,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Descrição</label>
-        <input type="text" value={label} maxLength={80} autoFocus
+        <label htmlFor="calendario-1">Descrição</label>
+        <input id="calendario-1" type="text" value={label} maxLength={80} autoFocus
           onChange={e => { setLabel(e.target.value); setErr(""); }}
           onKeyDown={e => e.key === "Enter" && save()}
           placeholder="Ex.: Independência · Jogo do Brasil · Dedetização" />
@@ -560,7 +560,7 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
         )}
       </div>
 
-      {err && <div className="alert alert-error" style={{ marginBottom: 10 }}>{err}</div>}
+      {err && <div role="alert" className="alert alert-error" style={{ marginBottom: 10 }}>{err}</div>}
 
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
         <div>{existing && <button className="btn btn-danger" onClick={remove} disabled={saving}>Remover</button>}</div>
@@ -631,8 +631,8 @@ function ShiftModal({ employees, onClose, onSaved }: {
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Colaborador *</label>
-        <select value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
+        <label htmlFor="calendario-2">Colaborador *</label>
+        <select id="calendario-2" value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
           <option value="">— selecione —</option>
           {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
         </select>
@@ -653,19 +653,19 @@ function ShiftModal({ employees, onClose, onSaved }: {
 
       {mode === "dia" ? (
         <div className="form-group" style={{ marginBottom: 12 }}>
-          <label>Data da escala</label>
-          <input type="date" value={date} onChange={e => { setDate(e.target.value); setErr(""); }} />
+          <label htmlFor="calendario-3">Data da escala</label>
+          <input id="calendario-3" type="date" value={date} onChange={e => { setDate(e.target.value); setErr(""); }} />
         </div>
       ) : (
         <>
           <div className="form-grid" style={{ marginBottom: 10 }}>
             <div className="form-group">
-              <label>De</label>
-              <input type="date" value={start} onChange={e => { setStart(e.target.value); setErr(""); }} />
+              <label htmlFor="calendario-4">De</label>
+              <input id="calendario-4" type="date" value={start} onChange={e => { setStart(e.target.value); setErr(""); }} />
             </div>
             <div className="form-group">
-              <label>Até</label>
-              <input type="date" value={end} min={start} onChange={e => { setEnd(e.target.value); setErr(""); }} />
+              <label htmlFor="calendario-5">Até</label>
+              <input id="calendario-5" type="date" value={end} min={start} onChange={e => { setEnd(e.target.value); setErr(""); }} />
             </div>
           </div>
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5,
@@ -678,8 +678,8 @@ function ShiftModal({ employees, onClose, onSaved }: {
       )}
 
       <div className="form-group" style={{ marginBottom: 14 }}>
-        <label>Observação (opcional)</label>
-        <input type="text" maxLength={120} value={note} onChange={e => setNote(e.target.value)}
+        <label htmlFor="calendario-6">Observação (opcional)</label>
+        <input id="calendario-6" type="text" maxLength={120} value={note} onChange={e => setNote(e.target.value)}
           placeholder="Ex.: Escala de sábado — equipe A" />
       </div>
 
@@ -688,7 +688,7 @@ function ShiftModal({ employees, onClose, onSaved }: {
           ✓ {dates.length} dia(s) serão marcados
         </div>
       )}
-      {err && <div className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
+      {err && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
 
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
         <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>

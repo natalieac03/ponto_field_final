@@ -35,6 +35,14 @@ Com OK do Marcos, subi o backend em SQLite vazio (`che.db`, ignorado pelo git) e
 | 5 | Integridade de implementação | 3 | Sistema coerente (tokens, Modal, Alert); estilos inline duplicados |
 | | **Total** | **11/20** | Aceitável: trabalho relevante em desempenho, contraste e acessibilidade |
 
+## Fase 2: correções P1 aplicadas (19/12/2026)
+
+- **P1.1:** 8 PNGs reduzidos para 2x a 3x o tamanho exibido, mesmo nome e formato (12,8 MB para 0,55 MB no total). Originais ficam no histórico do git. Medido no navegador: logo 54 KB, ícones de 16 a 116 KB.
+- **P1.2:** 70 rótulos vinculados ao campo (`htmlFor` e `id`) em 23 arquivos. Ficaram sem vínculo 10 rótulos que nomeiam grupos de botões ou controles aninhados (ex.: "Tipo" em `LeaveModal.tsx:68`, `Calendario.tsx:473-540`, `CalendarioColaborador.tsx:271,283`, `EmployeeFormModal.tsx:138`, "Anexo" em `EmployeePortal.tsx:296`): pedem `role="group"` com `aria-labelledby`, fora desta rodada.
+- **P1.3:** todos os 22 avisos `alert` do app ganharam `role="alert"` (erro) ou `role="status"` (sucesso e informação). Confirmado em tela: "Entrada registrada" aparece como `status`.
+- **P1.4:** `--success` claro `#166534`, `--info` claro `#0369a1`; novos tokens `--danger-text` e `--warn` nos dois temas, usados nos badges de `PendingApprovals` e `PendingPunches`; botões de ponto usam `var(--accent)` no lugar de `#4a9eff`. Varredura de contraste no tema claro do portal: sem falhas (restam 2 falsos positivos de texto branco sobre gradiente). Não revisados: cores fixas em `ActivityFeed.tsx` (ícones sobre pontos coloridos).
+- **Não feito:** o projeto não foi compilado (`npm run build` e `tsc` aguardam seu OK); só o servidor de desenvolvimento foi usado. Telas do administrador e demais abas do colaborador não foram revistas depois da mudança.
+
 ## Resumo executivo
 
 - Nota 11/20 (Aceitável). Achados: 0 P0, 4 P1, 5 P2, 3 P3.

@@ -17,8 +17,11 @@
   --btn-solid: #2563eb;
 
   --danger: #dc2626;
-  --success: #16a34a;
-  --info: #0ea5e9;
+  /* Texto sobre fundo translúcido (badges): cores com contraste AA nos dois temas. */
+  --danger-text: #b91c1c;
+  --warn: #92400e;
+  --success: #166534;
+  --info: #0369a1;
 
   /* Cor de STATUS (bom/ruim/neutro: badge-pos, stat-value.warn, tag-status...)
      é sempre danger/success/info/accent acima. Cor de CATEGORIA de evento do
@@ -1418,6 +1421,8 @@ hr {
   --danger: #f2726f;
   --success: #3ecf8e;
   --info: #38bdf8;
+  --danger-text: #f2726f;
+  --warn: #fbbf24;
 
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.5);

@@ -5,5 +5,5 @@ interface AlertProps {
 
 export function Alert({ message, type }: AlertProps) {
   if (!message) return null;
-  return <div className={`alert alert-${type}`}>{message}</div>;
+  return <div role={type === "error" ? "alert" : "status"} className={`alert alert-${type}`}>{message}</div>;
 }

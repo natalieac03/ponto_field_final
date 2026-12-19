@@ -90,15 +90,15 @@ export function PendingApprovals({ employees, onChanged }: {
                     <td>{nameById[r.employee_id] ?? `#${r.employee_id}`}</td>
                     <td>
                       {r.removal_requested
-                        ? <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(220,38,38,0.12)", color: "#dc2626", whiteSpace: "nowrap" }}>🗑 Exclusão</span>
-                        : <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(245,166,35,0.16)", color: "#b45309", whiteSpace: "nowrap" }}>＋ Lançamento</span>}
+                        ? <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(220,38,38,0.12)", color: "var(--danger-text)", whiteSpace: "nowrap" }}>🗑 Exclusão</span>
+                        : <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(245,166,35,0.16)", color: "var(--warn)", whiteSpace: "nowrap" }}>＋ Lançamento</span>}
                     </td>
                     <td className="mono">{r.day_type ?? "—"}</td>
                     <td className="mono">{r.entry_time ?? "—"}</td>
                     <td className="mono">{r.exit_time ?? "—"}</td>
                     <td className="mono">{r.worked_minutes != null ? fmtMinUnsigned(r.worked_minutes) : "—"}</td>
                     <td>{r.overtime_minutes != null ? <Badge minutes={r.overtime_minutes} /> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
-                    <td>{r.abono_code ? <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(0,174,239,0.12)", color: "#0284c7" }}>{ABONO_LABELS[r.abono_code] ?? r.abono_code}</span> : "—"}</td>
+                    <td>{r.abono_code ? <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 12, background: "rgba(0,174,239,0.12)", color: "var(--info)" }}>{ABONO_LABELS[r.abono_code] ?? r.abono_code}</span> : "—"}</td>
                     <td style={{ maxWidth: 200, fontSize: 12, color: "var(--muted)" }}>{r.note || "—"}</td>
                     <td>
                       <div style={{ display: "flex", gap: 6 }}>

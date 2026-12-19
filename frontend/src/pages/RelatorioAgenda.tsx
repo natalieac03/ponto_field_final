@@ -71,19 +71,19 @@ export function RelatorioAgenda() {
         <div className="card-title">Colaborador e período</div>
         <div className="form-grid">
           <div className="form-group">
-            <label>Colaborador *</label>
-            <select value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
+            <label htmlFor="relatorioa-1">Colaborador *</label>
+            <select id="relatorioa-1" value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
               <option value="">— selecione —</option>
               {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label>De</label>
-            <input type="date" value={start} onChange={e => setStart(e.target.value)} />
+            <label htmlFor="relatorioa-2">De</label>
+            <input id="relatorioa-2" type="date" value={start} onChange={e => setStart(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Até</label>
-            <input type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} />
+            <label htmlFor="relatorioa-3">Até</label>
+            <input id="relatorioa-3" type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} />
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
@@ -96,7 +96,7 @@ export function RelatorioAgenda() {
             </button>
           )}
         </div>
-        {err && <div className="alert alert-error" style={{ marginTop: 12 }}>{err}</div>}
+        {err && <div role="alert" className="alert alert-error" style={{ marginTop: 12 }}>{err}</div>}
       </div>
 
       {items && (
