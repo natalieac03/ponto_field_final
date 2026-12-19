@@ -44,6 +44,14 @@ Com OK do Marcos, subi o backend em SQLite vazio (`che.db`, ignorado pelo git) e
 - **Achados novos da varredura (não corrigidos):** `badge-zero` 4,34:1 e `Tecnico` (cargo em Configurações, 11 px) 3,64:1 no tema claro; ícones de `ActivityFeed` em 2,96:1. As medidas de contraste dos textos do cabeçalho e das abas variaram com a transição de tema e não foram usadas.
 - **Não feito:** o projeto não foi compilado (`npm run build` e `tsc` aguardam seu OK); só o servidor de desenvolvimento foi usado. Telas do administrador e demais abas do colaborador não foram revistas depois da mudança.
 
+## Fase 2b: correções P2 aplicadas (19/12/2026)
+
+- **P2.2:** `generate` (PDF) e as 6 abas do administrador agora usam `import()` sob demanda. Build: bundle inicial de 1.819 KB para 247 KB (72 KB com gzip); o chunk do PDF (1.479 KB) só baixa ao gerar PDF.
+- **P2.1:** em telas de toque (`pointer: coarse`) as abas têm 44 px e o seletor de tema 36 px.
+- **P2.3:** texto de 9 a 10 px subiu para 11 px (calendários, `tag-abono`, selos em Configurações, Landing e Relatório Mensal).
+- **P2.5:** `Modal` com `aria-labelledby`, foco inicial dentro do diálogo e retorno do foco ao fechar. Sem trava de foco (Tab ainda pode sair). Os modais inline de `EmployeePortal` e `Configuracoes` seguem sem `role`.
+- **P2.4 (cores fixas):** só parcial, ver fase 2. `npm run build` passou. Verificado no navegador: 9 abas sem erro de console, Esc e retorno do foco no modal, alvos de 44 px e sem overflow a 375 px.
+
 ## Resumo executivo (antes das correções da fase 2)
 
 - Nota 11/20 (Aceitável). Achados: 0 P0, 4 P1, 5 P2, 3 P3.
