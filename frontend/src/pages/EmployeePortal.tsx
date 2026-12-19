@@ -845,11 +845,11 @@ export function EmployeePortal({ employee, onLogout }: Props) {
       </header>
 
       <div className="tabs">
-        <button className={`tab${tab === "ponto" ? " active" : ""}`} onClick={() => setTab("ponto")}>Bater Ponto</button>
-        <button className={`tab${tab === "espelho" ? " active" : ""}`} onClick={() => setTab("espelho")}>Meu Espelho</button>
-        <button className={`tab${tab === "registros" ? " active" : ""}`} onClick={() => setTab("registros")}>Meus Registros</button>
-        <button className={`tab${tab === "atividades" ? " active" : ""}`} onClick={() => setTab("atividades")}>Atividades</button>
-        <button className={`tab${tab === "calendario" ? " active" : ""}`} onClick={() => setTab("calendario")}>Calendário</button>
+        <button aria-current={tab === "ponto" ? "page" : undefined} className={`tab${tab === "ponto" ? " active" : ""}`} onClick={() => setTab("ponto")}>Bater Ponto</button>
+        <button aria-current={tab === "espelho" ? "page" : undefined} className={`tab${tab === "espelho" ? " active" : ""}`} onClick={() => setTab("espelho")}>Meu Espelho</button>
+        <button aria-current={tab === "registros" ? "page" : undefined} className={`tab${tab === "registros" ? " active" : ""}`} onClick={() => setTab("registros")}>Meus Registros</button>
+        <button aria-current={tab === "atividades" ? "page" : undefined} className={`tab${tab === "atividades" ? " active" : ""}`} onClick={() => setTab("atividades")}>Atividades</button>
+        <button aria-current={tab === "calendario" ? "page" : undefined} className={`tab${tab === "calendario" ? " active" : ""}`} onClick={() => setTab("calendario")}>Calendário</button>
       </div>
 
       {tab === "espelho" && <MeuEspelho employeeId={employee.id} />}

@@ -81,7 +81,7 @@ export function ActivityFeed({ entries, loading, showFilter = false, emptyText =
             const m = META[e.action] ?? FALLBACK;
             return (
               <li key={e.id} className="activity-item">
-                <span className="activity-dot" style={{ background: `color-mix(in srgb, ${m.color} 10%, transparent)`, color: m.color }}>{m.icon}</span>
+                <span className="activity-dot" aria-hidden="true" style={{ background: `color-mix(in srgb, ${m.color} 10%, transparent)`, color: m.color }}>{m.icon}</span>
                 <div className="activity-body">
                   <div className="activity-desc">{e.description}</div>
                   <div className="activity-meta">

@@ -57,7 +57,7 @@ Com OK do Marcos, subi o backend em SQLite vazio (`che.db`, ignorado pelo git) e
 - **Cores fixas:** `ActivityFeed`, `.badge-zero`, `.tag-abono`, `.tag-status.pendente`, cargo em Configurações, selos de Agenda e Relatório Mensal passaram para os tokens (`--success`, `--info`, `--warn`, `--danger-text`, `--muted`); o fundo dos pontos do feed usa `color-mix`. Ficam de fora os gráficos de `MeuEspelho` (`POS` e `NEG`, barras) e o PDF.
 - **Rótulos de grupo:** 6 grupos de botões ganharam `role="group"` com `aria-labelledby` (`LeaveModal`, `EmployeeFormModal`, `Calendario` x4, `CalendarioColaborador` x2); busca de Atividades com `aria-label`. Não revistos em tela: os grupos que só aparecem no modal do dia do calendário e na edição de colaborador. Sem alterar: os rótulos "Anexo(s)" de `EmployeePortal` e `EditRecordModal`.
 - **Trava de foco:** `Modal` circula Tab e Shift+Tab dentro do diálogo (testado em "Adicionar colaborador"). Os modais inline de `EmployeePortal` e `Configuracoes` seguem fora do `Modal`.
-- **P3 não feitos:** semântica de abas, fontes do Google locais, emojis com `aria-hidden`.
+- **P3:** abas com `aria-current="page"` (14 botões) e pontos do feed de atividades com `aria-hidden` (fase 2d, aguardando build). Não feitos: fontes do Google locais (exige baixar os arquivos de fonte) e `aria-hidden` nos demais emojis.
 
 ## Resumo executivo (antes das correções da fase 2)
 

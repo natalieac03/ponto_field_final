@@ -238,25 +238,25 @@ export default function App() {
 
         <div className="tabs-scroll">
           <div className="tabs">
-            <button className={`tab${adminTab === "banco"      ? " active" : ""}`} onClick={() => setAdminTab("banco")}>Banco de Horas</button>
-            <button className={`tab${adminTab === "aprovacoes" ? " active" : ""}`} onClick={() => setAdminTab("aprovacoes")}>
+            <button aria-current={adminTab === "banco"      ? "page" : undefined} className={`tab${adminTab === "banco"      ? " active" : ""}`} onClick={() => setAdminTab("banco")}>Banco de Horas</button>
+            <button aria-current={adminTab === "aprovacoes" ? "page" : undefined} className={`tab${adminTab === "aprovacoes" ? " active" : ""}`} onClick={() => setAdminTab("aprovacoes")}>
               Aprovações
               {pendingCount > 0 && (
                 <span className="tab-badge">{pendingCount}</span>
               )}
             </button>
-            <button className={`tab${adminTab === "pendencias" ? " active" : ""}`} onClick={() => setAdminTab("pendencias")}>
+            <button aria-current={adminTab === "pendencias" ? "page" : undefined} className={`tab${adminTab === "pendencias" ? " active" : ""}`} onClick={() => setAdminTab("pendencias")}>
               Pendências
               {pendingPunchesCount > 0 && (
                 <span className="tab-badge">{pendingPunchesCount}</span>
               )}
             </button>
-            <button className={`tab${adminTab === "atividades" ? " active" : ""}`} onClick={() => setAdminTab("atividades")}>Atividades</button>
-            <button className={`tab${adminTab === "relatorio"  ? " active" : ""}`} onClick={() => setAdminTab("relatorio")}>Relatório Mensal</button>
-            <button className={`tab${adminTab === "ferias"     ? " active" : ""}`} onClick={() => setAdminTab("ferias")}>Férias</button>
-            <button className={`tab${adminTab === "agenda"     ? " active" : ""}`} onClick={() => setAdminTab("agenda")}>Agenda</button>
-            <button className={`tab${adminTab === "calendario" ? " active" : ""}`} onClick={() => setAdminTab("calendario")}>Calendário</button>
-            <button className={`tab${adminTab === "config"     ? " active" : ""}`} onClick={() => setAdminTab("config")}>Configurações</button>
+            <button aria-current={adminTab === "atividades" ? "page" : undefined} className={`tab${adminTab === "atividades" ? " active" : ""}`} onClick={() => setAdminTab("atividades")}>Atividades</button>
+            <button aria-current={adminTab === "relatorio"  ? "page" : undefined} className={`tab${adminTab === "relatorio"  ? " active" : ""}`} onClick={() => setAdminTab("relatorio")}>Relatório Mensal</button>
+            <button aria-current={adminTab === "ferias"     ? "page" : undefined} className={`tab${adminTab === "ferias"     ? " active" : ""}`} onClick={() => setAdminTab("ferias")}>Férias</button>
+            <button aria-current={adminTab === "agenda"     ? "page" : undefined} className={`tab${adminTab === "agenda"     ? " active" : ""}`} onClick={() => setAdminTab("agenda")}>Agenda</button>
+            <button aria-current={adminTab === "calendario" ? "page" : undefined} className={`tab${adminTab === "calendario" ? " active" : ""}`} onClick={() => setAdminTab("calendario")}>Calendário</button>
+            <button aria-current={adminTab === "config"     ? "page" : undefined} className={`tab${adminTab === "config"     ? " active" : ""}`} onClick={() => setAdminTab("config")}>Configurações</button>
           </div>
         </div>
 
