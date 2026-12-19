@@ -1043,6 +1043,7 @@ hr {
   padding: 16px;
 }
 
+.modal-card:focus { outline: none; }
 .modal-card {
   background: var(--surface);
   border-radius: 16px;
@@ -1323,7 +1324,7 @@ hr {
 
 .tag-abono {
   margin-left: 5px;
-  font-size: 10px;
+  font-size: 11px;
   padding: 1px 6px;
   border-radius: 10px;
   background: rgba(0, 174, 239, 0.14);
@@ -1541,6 +1542,12 @@ hr {
 @media (max-width: 640px) {
   .theme-toggle-compact { margin-right: 6px; padding: 2px; }
   .theme-seg-compact { width: 26px; height: 26px; font-size: 12.5px; }
+}
+
+/* Telas de toque: alvos de pelo menos 44px nas abas e 36px no seletor de tema. */
+@media (pointer: coarse) {
+  .tab { min-height: 44px; }
+  .theme-seg-compact { width: 36px; height: 36px; }
 }
 
 /* ===== Grid mensal do calendário: texto completo no dia; no mobile, só o ícone ===== */

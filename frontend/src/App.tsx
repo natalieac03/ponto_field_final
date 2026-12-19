@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { api, setAuthToken, setOnUnauthorized } from "./api/client";
 import { useThemedAssets } from "./assets";
 import { Avatar } from "./components/Avatar";
 import { ConfirmHost } from "./components/ConfirmDialog";
 import { ThemeToggleCompact } from "./components/ThemeToggle";
-import { BancoHoras } from "./pages/BancoHoras";
-import { Calendario } from "./pages/Calendario";
-import { RelatorioAgenda } from "./pages/RelatorioAgenda";
-import { RelatorioFerias } from "./pages/RelatorioFerias";
-import { Configuracoes } from "./pages/Configuracoes";
+const BancoHoras = lazy(() => import("./pages/BancoHoras").then(m => ({ default: m.BancoHoras })));
+const Calendario = lazy(() => import("./pages/Calendario").then(m => ({ default: m.Calendario })));
+const RelatorioAgenda = lazy(() => import("./pages/RelatorioAgenda").then(m => ({ default: m.RelatorioAgenda })));
+const RelatorioFerias = lazy(() => import("./pages/RelatorioFerias").then(m => ({ default: m.RelatorioFerias })));
+const Configuracoes = lazy(() => import("./pages/Configuracoes").then(m => ({ default: m.Configuracoes })));
 import { EmployeePortal } from "./pages/EmployeePortal";
 import { Landing } from "./pages/Landing";
-import { RelatorioMensal } from "./pages/RelatorioMensal";
+const RelatorioMensal = lazy(() => import("./pages/RelatorioMensal").then(m => ({ default: m.RelatorioMensal })));
 import { PendingApprovals } from "./features/approvals/PendingApprovals";
 import { PendingPunches } from "./features/attendance-alerts/PendingPunches";
 import { AdminActivity } from "./features/activity/AdminActivity";
@@ -260,22 +260,24 @@ export default function App() {
           </div>
         </div>
 
-        {adminTab === "banco"      && <BancoHoras />}
-        {adminTab === "ferias"     && <RelatorioFerias />}
-        {adminTab === "agenda"     && <RelatorioAgenda />}
-        {adminTab === "calendario" && <Calendario />}
-        {adminTab === "aprovacoes" && <PendingApprovals employees={employees} onChanged={loadPending} />}
-        {adminTab === "pendencias" && <PendingPunches />}
-        {adminTab === "atividades" && <AdminActivity />}
-        {adminTab === "relatorio"  && <RelatorioMensal />}
-        {adminTab === "config"     && (
-          <Configuracoes
-            employees={employees}
-            settings={settings}
-            onEmployeesChanged={loadEmployees}
-            onSettingsChanged={s => setSettings(s)}
-          />
-        )}
+        <Suspense fallback={<div className="card" role="status" aria-live="polite">Carregando…</div>}>
+          {adminTab === "banco"      && <BancoHoras />}
+          {adminTab === "ferias"     && <RelatorioFerias />}
+          {adminTab === "agenda"     && <RelatorioAgenda />}
+          {adminTab === "calendario" && <Calendario />}
+          {adminTab === "aprovacoes" && <PendingApprovals employees={employees} onChanged={loadPending} />}
+          {adminTab === "pendencias" && <PendingPunches />}
+          {adminTab === "atividades" && <AdminActivity />}
+          {adminTab === "relatorio"  && <RelatorioMensal />}
+          {adminTab === "config"     && (
+            <Configuracoes
+              employees={employees}
+              settings={settings}
+              onEmployeesChanged={loadEmployees}
+              onSettingsChanged={s => setSettings(s)}
+            />
+          )}
+        </Suspense>
       </div>
     );
   }

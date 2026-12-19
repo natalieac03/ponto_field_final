@@ -255,7 +255,7 @@ export function Landing({ onEmployeeLogin, onAdminLogin }: Props) {
                         className="landing-emp-item"
                       >
                         <span>{emp.name}</span>
-                        {!emp.has_password && <span style={{ fontSize: 10, color: "var(--accent2)", fontWeight: 600 }}>1º acesso</span>}
+                        {!emp.has_password && <span style={{ fontSize: 11, color: "var(--accent2)", fontWeight: 600 }}>1º acesso</span>}
                       </button>
                     ))}
                   </div>

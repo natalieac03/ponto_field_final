@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { LeaveModal } from "../features/calendar/LeaveModal";
-import { downloadVacationPdf } from "../features/reports/pdf/generate";
 import { LEAVE_KIND_LABEL } from "../types";
 import type { Employee, VacationReport, VacationReportItem } from "../types";
 
@@ -53,7 +52,7 @@ export function RelatorioFerias() {
   const baixarPdf = async () => {
     if (!report || report.items.length === 0) return;
     setPdfBusy(true);
-    try { await downloadVacationPdf(report, `ferias_afastamentos_${start}_a_${end}.pdf`); }
+    try { await (await import("../features/reports/pdf/generate")).downloadVacationPdf(report, `ferias_afastamentos_${start}_a_${end}.pdf`); }
     catch (e) { setErr(e instanceof Error ? e.message : "Erro ao gerar PDF."); }
     finally { setPdfBusy(false); }
   };

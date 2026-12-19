@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { AgendaItem } from "../features/reports/pdf/dayContext";
 import { buildAgendaItems } from "../features/reports/pdf/dayContext";
-import { downloadAgendaPdf } from "../features/reports/pdf/generate";
 import type { Employee } from "../types";
 
 const br = (iso: string) => iso.split("-").reverse().join("/");
@@ -51,7 +50,7 @@ export function RelatorioAgenda() {
     try {
       const periodo = `${br(start)} a ${br(end)}`;
       const nome = employeeName.replace(/\s+/g, "_").toLowerCase();
-      await downloadAgendaPdf(Number(employeeId), employeeName, start, end, periodo, `agenda_${nome}_${start}_a_${end}.pdf`);
+      await (await import("../features/reports/pdf/generate")).downloadAgendaPdf(Number(employeeId), employeeName, start, end, periodo, `agenda_${nome}_${start}_a_${end}.pdf`);
     } catch (e) { setErr(e instanceof Error ? e.message : "Falha ao gerar PDF."); }
     finally { setBusy(false); }
   };

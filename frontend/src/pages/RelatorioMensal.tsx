@@ -3,7 +3,6 @@ import { api } from "../api/client";
 import { Badge, fmtDate, fmtMin, fmtMinUnsigned } from "../components/Badge";
 import { alertDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
-import { downloadMonthlyPdf } from "../features/reports/pdf/generate";
 import { ImageLightbox } from "../components/ImageLightbox";
 import { StatCard } from "../components/StatCard";
 import { isImage, isPdf } from "../helpers/attachments";
@@ -284,7 +283,7 @@ export function RelatorioMensal() {
     const scope = (nome ?? "Todos os colaboradores") + periodo;
     const suffix = nome ? nome.replace(/\s+/g, "_").toLowerCase() : "todos";
     setPdfBusy(true);
-    try { await downloadMonthlyPdf(report, displaySummary, scope, `pontofield_${effectiveStart}_a_${effectiveEnd}_${suffix}.pdf`); }
+    try { await (await import("../features/reports/pdf/generate")).downloadMonthlyPdf(report, displaySummary, scope, `pontofield_${effectiveStart}_a_${effectiveEnd}_${suffix}.pdf`); }
     catch (e) { alertDialog(e instanceof Error ? e.message : "Falha ao gerar PDF."); }
     finally { setPdfBusy(false); }
   };
@@ -402,7 +401,7 @@ export function RelatorioMensal() {
                         <td>{r.employee_name}</td>
                         <td className="mono">
                           {r.day_type ?? "—"}
-                          {r.abono_code && <span style={{ marginLeft: 4, fontSize: 10, padding: "1px 5px", borderRadius: 10, background: "rgba(0,174,239,0.12)", color: "#0284c7" }}>{r.abono_code}</span>}
+                          {r.abono_code && <span style={{ marginLeft: 4, fontSize: 11, padding: "1px 5px", borderRadius: 10, background: "rgba(0,174,239,0.12)", color: "#0284c7" }}>{r.abono_code}</span>}
                         </td>
                         <td className="mono">{r.entry_time ?? "—"}</td>
                         <td className="mono">{r.break_start ?? "—"}</td>
