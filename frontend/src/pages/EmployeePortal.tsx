@@ -92,9 +92,9 @@ function PendingRecordsAlert({ openCount, pendingCount, onGoToRecords, onClose }
 
 function StatusPill({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string; label: string }> = {
-    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "#16a34a", label: "Aprovado" },
-    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "#b45309", label: "Pendente" },
-    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "#dc2626", label: "Reprovado" },
+    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "var(--success)", label: "Aprovado" },
+    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "var(--warn)", label: "Pendente" },
+    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "var(--danger-text)", label: "Reprovado" },
   };
   const s = map[status] ?? map.aprovado;
   return <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 20, background: s.bg, color: s.fg, whiteSpace: "nowrap" }}>{s.label}</span>;
@@ -868,7 +868,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
 
       {tab === "ponto" && (
         <div>
-          {feedback && <div role={feedback.type === "error" ? "alert" : "status"} className={`alert alert-${feedback.type}`} style={{ marginBottom: 16 }}>{feedback.msg}</div>}
+          <div aria-live="polite">{feedback && <div role={feedback.type === "error" ? "alert" : undefined} className={`alert alert-${feedback.type}`} style={{ marginBottom: 16 }}>{feedback.msg}</div>}</div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 24 }}>
             {buttons.map(btn => (
@@ -879,8 +879,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
                 style={{
                   padding: "28px 20px",
                   borderRadius: 16,
-                  border: btn.done ? `1px solid ${btn.color}40` : btn.active ? `2px solid ${btn.color}` : "1px solid var(--border)",
-                  background: btn.done ? `${btn.color}10` : btn.active ? `${btn.color}18` : "var(--surface)",
+                  border: btn.done ? `1px solid color-mix(in srgb, ${btn.color} 25%, transparent)` : btn.active ? `2px solid ${btn.color}` : "1px solid var(--border)",
+                  background: btn.done ? `color-mix(in srgb, ${btn.color} 6%, transparent)` : btn.active ? `color-mix(in srgb, ${btn.color} 9%, transparent)` : "var(--surface)",
                   cursor: btn.active && loading === null ? "pointer" : "default",
                   transition: "all 0.15s",
                   display: "flex",

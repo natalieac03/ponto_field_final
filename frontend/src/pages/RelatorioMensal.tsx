@@ -16,9 +16,9 @@ const MONTH_NAMES = [
 
 function StatusPill({ status, retro }: { status: string; retro?: boolean }) {
   const styles: Record<string, { bg: string; fg: string; label: string }> = {
-    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "#16a34a", label: "Aprovado" },
-    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "#b45309", label: "Pendente" },
-    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "#dc2626", label: "Reprovado" },
+    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "var(--success)", label: "Aprovado" },
+    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "var(--warn)", label: "Pendente" },
+    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "var(--danger-text)", label: "Reprovado" },
   };
   const s = styles[status] ?? styles.aprovado;
   return (

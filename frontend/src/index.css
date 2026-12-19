@@ -439,7 +439,7 @@ tr:hover td {
 
 .badge-neg {
   background: rgba(220, 38, 38, 0.11);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .badge-zero {
