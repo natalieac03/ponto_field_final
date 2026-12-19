@@ -296,8 +296,8 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
           </div>
 
           {!savedRecord && (
-            <div className="form-group" style={{ marginTop: 12 }}>
-              <label>Anexo <span style={{ color: "var(--muted)", fontWeight: 400 }}>(opcional — png, jpg, pdf — máx. 5 MB)</span></label>
+            <div className="form-group" style={{ marginTop: 12 }} role="group" aria-labelledby="grp-anexo-novo">
+              <label id="grp-anexo-novo">Anexo <span style={{ color: "var(--muted)", fontWeight: 400 }}>(opcional — png, jpg, pdf — máx. 5 MB)</span></label>
               {pendingFile ? (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", background: "var(--surface2)", border: "1px solid var(--border)", borderRadius: 10 }}>
                   <span style={{ fontSize: 13, fontFamily: "var(--mono)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, marginRight: 10 }} title={pendingFile.name}>
@@ -328,8 +328,8 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
           {ok && <div role="status" className="alert alert-success" style={{ marginTop: 12 }}>{ok}</div>}
 
           {savedRecord && (
-            <div className="form-group" style={{ marginTop: 12 }}>
-              <label>
+            <div className="form-group" style={{ marginTop: 12 }} role="group" aria-labelledby="grp-anexos-registro">
+              <label id="grp-anexos-registro">
                 Anexos <span style={{ color: "var(--muted)", fontWeight: 400 }}>({savedRecord.attachments.length}/{ATTACHMENTS_MAX} — png, jpg, pdf — máx. 5 MB)</span>
               </label>
 
@@ -953,8 +953,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
                   )}
                 </div>
 
-                <div className="form-group">
-                  <label>
+                <div className="form-group" role="group" aria-labelledby="grp-anexos-edicao">
+                  <label id="grp-anexos-edicao">
                     Anexos <span style={{ color: "var(--muted)", fontWeight: 400 }}>({attachments.length}/{ATTACHMENTS_MAX} — png, jpg, pdf — máx. 5 MB)</span>
                   </label>
 

@@ -120,8 +120,8 @@ export function EditRecordModal({ record, onClose, onSaved, onAttachmentsChanged
         <input id="editrecord-6" type="text" maxLength={NOTE_MAX} value={note} onChange={e => setNote(e.target.value)} placeholder="Motivo da correção (opcional)" />
       </div>
 
-      <div className="form-group" style={{ marginTop: 12 }}>
-        <label>
+      <div className="form-group" style={{ marginTop: 12 }} role="group" aria-labelledby="grp-anexos-editrecord">
+        <label id="grp-anexos-editrecord">
           Anexos <span style={{ color: "var(--muted)", fontWeight: 400 }}>({attachments.length}/{ATTACHMENTS_MAX} — png, jpg, pdf — máx. 5 MB)</span>
         </label>
 

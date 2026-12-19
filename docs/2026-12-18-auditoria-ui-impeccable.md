@@ -169,3 +169,10 @@ Passa. O app tem tokens de cor (`index.css:1-45`), tema claro e escuro por `data
 7. [P3] `/impeccable polish` por último.
 
 Antes de aplicar, rodar a bateria de verificação do projeto (`npm run build` no frontend) só com OK do Marcos, e conferir visualmente com dados (copia de dados local) as telas marcadas como "código".
+
+## Fase 2e: levantamento de pendências (19/12/2026)
+
+- **CI do PR #3:** `backend`, `frontend` e `zap-baseline` passaram; o PR está sem conflito e sem comentários de revisão.
+- **Rótulos de anexos:** os 4 grupos "Anexo(s)" (3 em `EmployeePortal`, 1 em `EditRecordModal`) agora têm `role="group"` e `aria-labelledby`. O checkbox de `Calendario` já é rotulado por envolver o input; nada a fazer.
+- **`npm audit`:** `--omit=dev` (o que vai para produção) dá 0 vulnerabilidades. As 9 restantes (vite crítico, esbuild, postcss, browserslist, nanoid e outras) são do ferramental de desenvolvimento e já existem na `main`; a correção exige subir o vite para a versão 8 (mudança maior), fora do escopo da auditoria de UI. Fica como demanda própria.
+- **Sem teste de leitor de tela real** e sem testes automatizados de frontend no repositório.
