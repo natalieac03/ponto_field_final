@@ -5,6 +5,8 @@ import { Avatar } from "../components/Avatar";
 import { Badge, fmtDate, fmtMin, fmtMinUnsigned } from "../components/Badge";
 import { confirmDialog } from "../components/ConfirmDialog";
 import { ImageLightbox } from "../components/ImageLightbox";
+import { DialogFrame } from "../components/DialogFrame";
+import { useDialogFocus } from "../components/useDialogFocus";
 import { ThemeToggleCompact } from "../components/ThemeToggle";
 import { isImage, isPdf } from "../helpers/attachments";
 import { MeuEspelho } from "../features/espelho/MeuEspelho";
@@ -63,12 +65,14 @@ function PendingRecordsAlert({ openCount, pendingCount, onGoToRecords, onClose }
   openCount: number; pendingCount: number; onGoToRecords: () => void; onClose: () => void;
 }) {
   const total = openCount + pendingCount;
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(cardRef, onClose);
   return (
     <div
       style={{ position: "fixed", inset: 0, background: "rgba(11, 21, 38, 0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}
       onClick={onClose}
     >
-      <div onClick={e => e.stopPropagation()} style={{ background: "var(--surface)", borderRadius: 16, padding: 28, width: "100%", maxWidth: 420, boxShadow: "var(--shadow-md)" }}>
+      <div ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Pendências no seu ponto" onClick={e => e.stopPropagation()} style={{ outline: "none", background: "var(--surface)", borderRadius: 16, padding: 28, width: "100%", maxWidth: 420, boxShadow: "var(--shadow-md)" }}>
         <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>⚠️ Pendências no seu ponto</div>
         <p style={{ fontSize: 13, color: "var(--text)", marginBottom: 14, lineHeight: 1.5 }}>
           Você tem <strong>{total} registro{total > 1 ? "s" : ""}</strong> que precisa{total > 1 ? "m" : ""} de atenção:
@@ -1136,15 +1140,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
 
       {/* MODAL: GERENCIAR PERFIL */}
       {showProfile && (
-        <div
-          style={{
-            position: "fixed", inset: 0, background: "rgba(11, 21, 38, 0.55)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            zIndex: 1000, padding: 16,
-          }}
-          onClick={() => setShowProfile(false)}
-        >
-          <div onClick={e => e.stopPropagation()} className="profile-modal">
+        <DialogFrame label="Meu perfil" cardClassName="profile-modal" onClose={() => setShowProfile(false)}>
             <div className="profile-modal-head">
               <span>👤 Meu perfil</span>
               <button
@@ -1239,36 +1235,13 @@ export function EmployeePortal({ employee, onLogout }: Props) {
             >
               🔑 Alterar senha
             </button>
-          </div>
-        </div>
+        </DialogFrame>
       )}
 
       {/* MODAL: ALTERAR SENHA */}
       {showChangePassword && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(11, 21, 38, 0.55)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: 16,
-          }}
-          onClick={() => setShowChangePassword(false)}
-        >
-          <div
-            onClick={e => e.stopPropagation()}
-            style={{
-              background: "var(--surface)",
-              borderRadius: 16,
-              padding: 28,
-              width: "100%",
-              maxWidth: 380,
-              boxShadow: "var(--shadow-md)",
-            }}
-          >
+        <DialogFrame label="Alterar senha" onClose={() => setShowChangePassword(false)}
+          cardStyle={{ background: "var(--surface)", borderRadius: 16, padding: 28, width: "100%", maxWidth: 380, boxShadow: "var(--shadow-md)" }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 18, color: "var(--text)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <span>🔑 Alterar senha</span>
               <button
@@ -1333,8 +1306,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
                 {savingPass ? "Alterando…" : "Alterar senha"}
               </button>
             </div>
-          </div>
-        </div>
+        </DialogFrame>
       )}
 
       {editingRecord && (

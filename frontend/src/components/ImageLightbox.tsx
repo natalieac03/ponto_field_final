@@ -15,6 +15,9 @@ export function ImageLightbox({ url, filename, onClose }: Props) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Imagem ampliada: ${filename}`}
       onClick={onClose}
       style={{
         position: "fixed", inset: 0,

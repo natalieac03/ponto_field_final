@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { api } from "../api/client";
 import { Alert } from "../components/Alert";
 import { Avatar } from "../components/Avatar";
 import { alertDialog, confirmDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
+import { useDialogFocus } from "../components/useDialogFocus";
 import { EmployeeFormModal } from "../features/employees/EmployeeFormModal";
 import { useAutoDismissAlert } from "../hooks/useAutoDismissAlert";
 import type { Employee, Settings, WeeklySchedule } from "../types";
@@ -301,10 +302,10 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
         <Alert message={empAlert?.msg ?? null} type={empAlert?.type ?? "error"} />
 
         <div className="tabs" style={{ marginBottom: 14 }}>
-          <button className={`tab ${empView === "ativos" ? "active" : ""}`} onClick={() => setEmpView("ativos")}>
+          <button aria-current={empView === "ativos" ? "page" : undefined} className={`tab ${empView === "ativos" ? "active" : ""}`} onClick={() => setEmpView("ativos")}>
             Ativos ({activeEmployees.length})
           </button>
-          <button className={`tab ${empView === "desligados" ? "active" : ""}`} onClick={() => setEmpView("desligados")}>
+          <button aria-current={empView === "desligados" ? "page" : undefined} className={`tab ${empView === "desligados" ? "active" : ""}`} onClick={() => setEmpView("desligados")}>
             Desligados ({inactiveEmployees.length})
           </button>
         </div>
@@ -536,6 +537,8 @@ function OffboardModal({ employee, recordCount, onClose, onDone }: {
   const [confirmText, setConfirmText] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(cardRef, onClose);
 
   const go = async () => {
     setErr("");
@@ -578,7 +581,7 @@ function OffboardModal({ employee, recordCount, onClose, onDone }: {
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(11,21,38,0.55)", display: "flex",
       alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{ background: "var(--surface)", borderRadius: 16,
+      <div ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Desligar colaborador" onClick={e => e.stopPropagation()} style={{ outline: "none", background: "var(--surface)", borderRadius: 16,
         padding: 26, width: "100%", maxWidth: 440, boxShadow: "var(--shadow-md)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
           <div style={{ fontSize: 14, fontWeight: 700 }}>Desligar colaborador</div>
