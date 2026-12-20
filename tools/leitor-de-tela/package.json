@@ -1,0 +1,13 @@
+{
+  "name": "ponto-field-leitor-de-tela",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Teste local de leitor de tela: NVDA portátil + Edge controlado por Playwright. Roda só na máquina do desenvolvedor (não entra no CI).",
+  "type": "module",
+  "scripts": {
+    "start": "node run.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
