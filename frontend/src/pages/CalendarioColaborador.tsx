@@ -148,25 +148,25 @@ export function CalendarioColaborador() {
                   {String(d).padStart(2, "0")}
                 </span>
                 {mk && (
-                  <span style={{ fontSize: 9.5, lineHeight: 1.25, color: st!.color, fontWeight: 600, overflow: "hidden" }}>
+                  <span style={{ fontSize: 11, lineHeight: 1.25, color: st!.color, fontWeight: 600, overflow: "hidden" }}>
                     {st!.icon} <span className="cal-tag-text">{mk.label}{mk.deduct_minutes !== null && ` (${fmtDeduct(mk.deduct_minutes)})`}</span>
                   </span>
                 )}
                 {shiftByDate[dt]?.length > 0 && (
                   <span title={`Escala: ${shiftByDate[dt].join(", ")}`}
-                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--escala)", fontWeight: 700, overflow: "hidden" }}>
+                    style={{ fontSize: 11, lineHeight: 1.2, color: "var(--escala)", fontWeight: 700, overflow: "hidden" }}>
                     📋 <span className="cal-tag-text">{shiftByDate[dt].length === 1 ? shiftByDate[dt][0].split(" ")[0] : `${shiftByDate[dt].length} escalados`}</span>
                   </span>
                 )}
                 {leaveByDate[dt]?.length > 0 && (
                   <span title={`Ausência: ${leaveByDate[dt].join(", ")}`}
-                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
+                    style={{ fontSize: 11, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
                     🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} ausentes`}</span>
                   </span>
                 )}
                 {compByDate[dt]?.length > 0 && (
                   <span title={`Folga compensatória: ${compByDate[dt].join(", ")}`}
-                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
+                    style={{ fontSize: 11, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
                     🔁 <span className="cal-tag-text">{compByDate[dt].length === 1 ? compByDate[dt][0].split(" ")[0] : `${compByDate[dt].length} em folga`}</span>
                   </span>
                 )}
@@ -268,8 +268,8 @@ function DayDetailModal({ date, existing, shiftNames, leaveNames, compNames, onC
     <Modal title={`📅 ${d}/${m}/${y}`} onClose={onClose} maxWidth={440}>
       {existing && (
         <div className="form-group" style={{ marginBottom: 16 }}>
-          <label>Marcação do dia</label>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: st!.color }}>
+          <label id="grp-calendario-1">Marcação do dia</label>
+          <div role="group" aria-labelledby="grp-calendario-1" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: st!.color }}>
             {st!.icon} {existing.label} — {st!.label}
             {existing.deduct_minutes !== undefined && (
               <span style={{ color: "var(--muted)", fontWeight: 500 }}>({fmtDeduct(existing.deduct_minutes)})</span>
@@ -280,8 +280,8 @@ function DayDetailModal({ date, existing, shiftNames, leaveNames, compNames, onC
 
       {hasEvents ? (
         <div className="form-group" style={{ marginBottom: 4 }}>
-          <label>Eventos do dia</label>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <label id="grp-calendario-2">Eventos do dia</label>
+          <div role="group" aria-labelledby="grp-calendario-2" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {shiftNames.map(n => (
               <span key={`sh-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(124,58,237,0.10)", border: "1px solid rgba(124,58,237,0.35)",

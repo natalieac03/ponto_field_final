@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { api } from "../api/client";
 import { Alert } from "../components/Alert";
 import { Avatar } from "../components/Avatar";
 import { alertDialog, confirmDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
+import { useDialogFocus } from "../components/useDialogFocus";
 import { EmployeeFormModal } from "../features/employees/EmployeeFormModal";
 import { useAutoDismissAlert } from "../hooks/useAutoDismissAlert";
 import type { Employee, Settings, WeeklySchedule } from "../types";
@@ -63,8 +64,8 @@ function DayRow({ day, value, onChange }: {
   const isCustom = Number.isInteger(num);
   return (
     <div className="weekday-row">
-      <label style={{ fontSize: 13, fontWeight: 600 }}>{day.label}</label>
-      <input
+      <label htmlFor="configurac-1" style={{ fontSize: 13, fontWeight: 600 }}>{day.label}</label>
+      <input id="configurac-1"
         type="number"
         min={0}
         max={1440}
@@ -176,7 +177,7 @@ function ScheduleModal({ employee, defaultMinutes, onClose, onSaved }: ScheduleM
           ))}
         </div>
 
-        {error && <div className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
+        {error && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
 
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>
@@ -301,10 +302,10 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
         <Alert message={empAlert?.msg ?? null} type={empAlert?.type ?? "error"} />
 
         <div className="tabs" style={{ marginBottom: 14 }}>
-          <button className={`tab ${empView === "ativos" ? "active" : ""}`} onClick={() => setEmpView("ativos")}>
+          <button aria-current={empView === "ativos" ? "page" : undefined} className={`tab ${empView === "ativos" ? "active" : ""}`} onClick={() => setEmpView("ativos")}>
             Ativos ({activeEmployees.length})
           </button>
-          <button className={`tab ${empView === "desligados" ? "active" : ""}`} onClick={() => setEmpView("desligados")}>
+          <button aria-current={empView === "desligados" ? "page" : undefined} className={`tab ${empView === "desligados" ? "active" : ""}`} onClick={() => setEmpView("desligados")}>
             Desligados ({inactiveEmployees.length})
           </button>
         </div>
@@ -335,10 +336,10 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
                       >{emp.is_admin ? "⭐" : "☆"}</button>
                       <div className="emp-name">{emp.name}</div>
                       {emp.is_admin && (
-                        <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 20,
-                          background: "rgba(245,166,35,0.15)", color: "#b45309", letterSpacing: 0.4 }}>ADMIN</span>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 20,
+                          background: "rgba(245,166,35,0.15)", color: "var(--warn)", letterSpacing: 0.4 }}>ADMIN</span>
                       )}
-                      {emp.role && <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 12, background: "rgba(0,174,239,0.12)", color: "#0284c7" }}>{emp.role}</span>}
+                      {emp.role && <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 12, background: "rgba(0,174,239,0.12)", color: "var(--info)" }}>{emp.role}</span>}
                     </div>
                     <div className="emp-meta">
                       {recordCounts[emp.id] ?? 0} registro(s) &nbsp;·&nbsp;
@@ -373,7 +374,7 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <div className="emp-name">{emp.name}</div>
-                        <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 20,
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 20,
                           background: "rgba(148,163,184,0.18)", color: "var(--muted)", letterSpacing: 0.4 }}>
                           DESLIGADO
                         </span>
@@ -417,12 +418,12 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
         </div>
         <div className="form-grid">
           <div className="form-group">
-            <label>Seg–Sex (horas por dia)</label>
-            <input type="number" min={0} max={24} step={0.5} value={weekdayH} onChange={e => setWeekdayH(e.target.value)} />
+            <label htmlFor="configurac-2">Seg–Sex (horas por dia)</label>
+            <input id="configurac-2" type="number" min={0} max={24} step={0.5} value={weekdayH} onChange={e => setWeekdayH(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Sábado (horas)</label>
-            <input type="number" min={0} max={24} step={0.5} value={satH} onChange={e => setSatH(e.target.value)} />
+            <label htmlFor="configurac-3">Sábado (horas)</label>
+            <input id="configurac-3" type="number" min={0} max={24} step={0.5} value={satH} onChange={e => setSatH(e.target.value)} />
           </div>
         </div>
         <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -453,23 +454,23 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
         </div>
         <div className="form-grid">
           <div className="form-group">
-            <label>CNPJ</label>
-            <input type="text" placeholder="00.000.000/0000-00" value={companyCnpj}
+            <label htmlFor="configurac-4">CNPJ</label>
+            <input id="configurac-4" type="text" placeholder="00.000.000/0000-00" value={companyCnpj}
               onChange={e => setCompanyCnpj(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Razão social</label>
-            <input type="text" placeholder="Nome da empresa" value={companyName}
+            <label htmlFor="configurac-5">Razão social</label>
+            <input id="configurac-5" type="text" placeholder="Nome da empresa" value={companyName}
               onChange={e => setCompanyName(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Endereço</label>
-            <input type="text" placeholder="Endereço completo" value={companyAddress}
+            <label htmlFor="configurac-6">Endereço</label>
+            <input id="configurac-6" type="text" placeholder="Endereço completo" value={companyAddress}
               onChange={e => setCompanyAddress(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Nº de registro do REP</label>
-            <input type="text" placeholder="Opcional" value={repNumber}
+            <label htmlFor="configurac-7">Nº de registro do REP</label>
+            <input id="configurac-7" type="text" placeholder="Opcional" value={repNumber}
               onChange={e => setRepNumber(e.target.value)} />
           </div>
         </div>
@@ -482,12 +483,12 @@ export function Configuracoes({ employees, settings, onEmployeesChanged, onSetti
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>Exportar AFD</div>
           <div className="form-grid">
             <div className="form-group">
-              <label>Início</label>
-              <input type="date" value={afdStart} onChange={e => setAfdStart(e.target.value)} />
+              <label htmlFor="configurac-8">Início</label>
+              <input id="configurac-8" type="date" value={afdStart} onChange={e => setAfdStart(e.target.value)} />
             </div>
             <div className="form-group">
-              <label>Fim</label>
-              <input type="date" value={afdEnd} onChange={e => setAfdEnd(e.target.value)} />
+              <label htmlFor="configurac-9">Fim</label>
+              <input id="configurac-9" type="date" value={afdEnd} onChange={e => setAfdEnd(e.target.value)} />
             </div>
           </div>
           <div style={{ marginTop: 14 }}>
@@ -536,6 +537,8 @@ function OffboardModal({ employee, recordCount, onClose, onDone }: {
   const [confirmText, setConfirmText] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(cardRef, onClose);
 
   const go = async () => {
     setErr("");
@@ -578,7 +581,7 @@ function OffboardModal({ employee, recordCount, onClose, onDone }: {
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(11,21,38,0.55)", display: "flex",
       alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{ background: "var(--surface)", borderRadius: 16,
+      <div ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Desligar colaborador" onClick={e => e.stopPropagation()} style={{ outline: "none", background: "var(--surface)", borderRadius: 16,
         padding: 26, width: "100%", maxWidth: 440, boxShadow: "var(--shadow-md)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
           <div style={{ fontSize: 14, fontWeight: 700 }}>Desligar colaborador</div>
@@ -598,8 +601,8 @@ function OffboardModal({ employee, recordCount, onClose, onDone }: {
 
         {mode === "inativar" && (
           <div className="form-group" style={{ marginBottom: 14 }}>
-            <label>Data de desligamento</label>
-            <input type="date" value={date} onChange={e => { setDate(e.target.value); setErr(""); }} />
+            <label htmlFor="configurac-10">Data de desligamento</label>
+            <input id="configurac-10" type="date" value={date} onChange={e => { setDate(e.target.value); setErr(""); }} />
             <span style={{ fontSize: 11, color: "var(--muted)" }}>
               Fica registrada na ficha do colaborador.
             </span>
@@ -608,13 +611,13 @@ function OffboardModal({ employee, recordCount, onClose, onDone }: {
 
         {mode === "apagar" && (
           <div className="form-group" style={{ marginBottom: 14 }}>
-            <label>Digite <strong>APAGAR</strong> para confirmar</label>
-            <input type="text" value={confirmText} placeholder="APAGAR"
+            <label htmlFor="configurac-11">Digite <strong>APAGAR</strong> para confirmar</label>
+            <input id="configurac-11" type="text" value={confirmText} placeholder="APAGAR"
               onChange={e => { setConfirmText(e.target.value); setErr(""); }} />
           </div>
         )}
 
-        {err && <div className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
+        {err && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
 
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>

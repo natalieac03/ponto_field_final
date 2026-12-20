@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { AgendaItem } from "../features/reports/pdf/dayContext";
 import { buildAgendaItems } from "../features/reports/pdf/dayContext";
-import { downloadAgendaPdf } from "../features/reports/pdf/generate";
 import type { Employee } from "../types";
 
 const br = (iso: string) => iso.split("-").reverse().join("/");
@@ -11,7 +10,7 @@ const CATEGORY_STYLE: Record<AgendaItem["category"], { bg: string; fg: string; l
   escala: { bg: "rgba(124,58,237,0.10)", fg: "#7c3aed", label: "Escala" },
   leave: { bg: "rgba(13,148,136,0.10)", fg: "#0d9488", label: "Férias/licença" },
   feriado: { bg: "rgba(220,38,38,0.10)", fg: "#dc2626", label: "Feriado" },
-  facultativo: { bg: "rgba(245,166,35,0.14)", fg: "#b45309", label: "Facultativo" },
+  facultativo: { bg: "rgba(245,166,35,0.14)", fg: "var(--warn)", label: "Facultativo" },
   evento: { bg: "rgba(37,99,235,0.10)", fg: "#2563eb", label: "Evento" },
 };
 
@@ -51,7 +50,7 @@ export function RelatorioAgenda() {
     try {
       const periodo = `${br(start)} a ${br(end)}`;
       const nome = employeeName.replace(/\s+/g, "_").toLowerCase();
-      await downloadAgendaPdf(Number(employeeId), employeeName, start, end, periodo, `agenda_${nome}_${start}_a_${end}.pdf`);
+      await (await import("../features/reports/pdf/generate")).downloadAgendaPdf(Number(employeeId), employeeName, start, end, periodo, `agenda_${nome}_${start}_a_${end}.pdf`);
     } catch (e) { setErr(e instanceof Error ? e.message : "Falha ao gerar PDF."); }
     finally { setBusy(false); }
   };
@@ -71,19 +70,19 @@ export function RelatorioAgenda() {
         <div className="card-title">Colaborador e período</div>
         <div className="form-grid">
           <div className="form-group">
-            <label>Colaborador *</label>
-            <select value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
+            <label htmlFor="relatorioa-1">Colaborador *</label>
+            <select id="relatorioa-1" value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
               <option value="">— selecione —</option>
               {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label>De</label>
-            <input type="date" value={start} onChange={e => setStart(e.target.value)} />
+            <label htmlFor="relatorioa-2">De</label>
+            <input id="relatorioa-2" type="date" value={start} onChange={e => setStart(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Até</label>
-            <input type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} />
+            <label htmlFor="relatorioa-3">Até</label>
+            <input id="relatorioa-3" type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} />
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
@@ -96,7 +95,7 @@ export function RelatorioAgenda() {
             </button>
           )}
         </div>
-        {err && <div className="alert alert-error" style={{ marginTop: 12 }}>{err}</div>}
+        {err && <div role="alert" className="alert alert-error" style={{ marginTop: 12 }}>{err}</div>}
       </div>
 
       {items && (

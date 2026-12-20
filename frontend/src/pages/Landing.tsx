@@ -255,7 +255,7 @@ export function Landing({ onEmployeeLogin, onAdminLogin }: Props) {
                         className="landing-emp-item"
                       >
                         <span>{emp.name}</span>
-                        {!emp.has_password && <span style={{ fontSize: 10, color: "var(--accent2)", fontWeight: 600 }}>1º acesso</span>}
+                        {!emp.has_password && <span style={{ fontSize: 11, color: "var(--accent2)", fontWeight: 600 }}>1º acesso</span>}
                       </button>
                     ))}
                   </div>
@@ -276,8 +276,8 @@ export function Landing({ onEmployeeLogin, onAdminLogin }: Props) {
                 <input type="text" name="username" value={selectedEmp.name} readOnly autoComplete="username" style={{ display: "none" }} />
 
                 <div className="form-group" style={{ marginBottom: 12 }}>
-                  <label>Nova senha (4 a 8 caracteres)</label>
-                  <input
+                  <label htmlFor="landing-1">Nova senha (4 a 8 caracteres)</label>
+                  <input id="landing-1"
                     type="password"
                     value={newPassword}
                     onChange={e => { setNewPassword(e.target.value.slice(0, 8)); clearError(); }}
@@ -289,8 +289,8 @@ export function Landing({ onEmployeeLogin, onAdminLogin }: Props) {
                 </div>
 
                 <div className="form-group" style={{ marginBottom: 14 }}>
-                  <label>Confirme a senha</label>
-                  <input
+                  <label htmlFor="landing-2">Confirme a senha</label>
+                  <input id="landing-2"
                     type="password"
                     value={confirmPassword}
                     onChange={e => { setConfirmPassword(e.target.value.slice(0, 8)); clearError(); }}
@@ -323,9 +323,9 @@ export function Landing({ onEmployeeLogin, onAdminLogin }: Props) {
                 <input type="text" name="username" value={selectedEmp.name} readOnly autoComplete="username" style={{ display: "none" }} />
 
                 <div className="form-group" style={{ marginBottom: 16 }}>
-                  <label>Senha</label>
+                  <label htmlFor="landing-3">Senha</label>
                   <div style={{ position: "relative" }}>
-                    <input
+                    <input id="landing-3"
                       ref={passwordInputRef}
                       type={showPassword ? "text" : "password"}
                       value={password}
@@ -376,9 +376,9 @@ export function Landing({ onEmployeeLogin, onAdminLogin }: Props) {
           <div className="landing-card">
             <div className="landing-eyebrow">Área Administrativa</div>
             <div className="form-group" style={{ marginBottom: 16 }}>
-              <label>Senha</label>
+              <label htmlFor="landing-4">Senha</label>
               <div style={{ position: "relative" }}>
-                <input
+                <input id="landing-4"
                   type={showAdminPass ? "text" : "password"}
                   placeholder="Digite a senha"
                   value={adminPass}

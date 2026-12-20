@@ -3,7 +3,6 @@ import { api } from "../api/client";
 import { Badge, fmtDate, fmtMin, fmtMinUnsigned } from "../components/Badge";
 import { alertDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
-import { downloadMonthlyPdf } from "../features/reports/pdf/generate";
 import { ImageLightbox } from "../components/ImageLightbox";
 import { StatCard } from "../components/StatCard";
 import { isImage, isPdf } from "../helpers/attachments";
@@ -16,9 +15,9 @@ const MONTH_NAMES = [
 
 function StatusPill({ status, retro }: { status: string; retro?: boolean }) {
   const styles: Record<string, { bg: string; fg: string; label: string }> = {
-    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "#16a34a", label: "Aprovado" },
-    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "#b45309", label: "Pendente" },
-    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "#dc2626", label: "Reprovado" },
+    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "var(--success)", label: "Aprovado" },
+    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "var(--warn)", label: "Pendente" },
+    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "var(--danger-text)", label: "Reprovado" },
   };
   const s = styles[status] ?? styles.aprovado;
   return (
@@ -64,13 +63,13 @@ function EditTimesModal({ record, onClose, onSaved }: EditModalProps) {
     <Modal title="⚙️ Alterar horários" onClose={onClose} maxWidth={420}>
         <div style={{ fontSize: 12, color: "var(--muted)", marginTop: -6, marginBottom: 18 }}>{fmtDate(record.date)} · {record.employee_name}</div>
         <div className="form-grid" style={{ marginBottom: 16 }}>
-          <div className="form-group"><label>Entrada</label><input type="time" value={entryTime} onChange={e => { setEntryTime(e.target.value); setError(""); }} /></div>
-          <div className="form-group"><label>Início intervalo</label><input type="time" value={breakStart} onChange={e => { setBreakStart(e.target.value); setError(""); }} /></div>
-          <div className="form-group"><label>Fim intervalo</label><input type="time" value={breakEnd} onChange={e => { setBreakEnd(e.target.value); setError(""); }} /></div>
-          <div className="form-group"><label>Saída</label><input type="time" value={exitTime} onChange={e => { setExitTime(e.target.value); setError(""); }} /></div>
+          <div className="form-group"><label htmlFor="relatoriom-1">Entrada</label><input id="relatoriom-1" type="time" value={entryTime} onChange={e => { setEntryTime(e.target.value); setError(""); }} /></div>
+          <div className="form-group"><label htmlFor="relatoriom-2">Início intervalo</label><input id="relatoriom-2" type="time" value={breakStart} onChange={e => { setBreakStart(e.target.value); setError(""); }} /></div>
+          <div className="form-group"><label htmlFor="relatoriom-3">Fim intervalo</label><input id="relatoriom-3" type="time" value={breakEnd} onChange={e => { setBreakEnd(e.target.value); setError(""); }} /></div>
+          <div className="form-group"><label htmlFor="relatoriom-4">Saída</label><input id="relatoriom-4" type="time" value={exitTime} onChange={e => { setExitTime(e.target.value); setError(""); }} /></div>
           <div className="form-group">
-            <label>Abono do dia <span style={{ color: "var(--muted)", fontWeight: 400 }}>— opcional</span></label>
-            <select value={abono} onChange={e => { setAbono(e.target.value); setError(""); }}>
+            <label htmlFor="relatoriom-5">Abono do dia <span style={{ color: "var(--muted)", fontWeight: 400 }}>— opcional</span></label>
+            <select id="relatoriom-5" value={abono} onChange={e => { setAbono(e.target.value); setError(""); }}>
               <option value="">Nenhum</option>
               <option value="AB">AB — Abono</option>
               <option value="AT">AT — Atestado</option>
@@ -84,7 +83,7 @@ function EditTimesModal({ record, onClose, onSaved }: EditModalProps) {
           </div>
         </div>
         <p style={{ fontSize: 11, color: "var(--muted)", marginBottom: 14 }}>💡 A jornada de referência é automática pelo tipo de dia e pela regra vigente na data (desde 04/11/2026: 8h24 seg–sex; antes: 8h útil / 4h sábado). O saldo é recalculado ao salvar.</p>
-        {error && <div className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
+        {error && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>
           <button className="btn btn-primary" onClick={handleSave} disabled={saving}>{saving ? "Salvando…" : "Salvar"}</button>
@@ -284,7 +283,7 @@ export function RelatorioMensal() {
     const scope = (nome ?? "Todos os colaboradores") + periodo;
     const suffix = nome ? nome.replace(/\s+/g, "_").toLowerCase() : "todos";
     setPdfBusy(true);
-    try { await downloadMonthlyPdf(report, displaySummary, scope, `pontofield_${effectiveStart}_a_${effectiveEnd}_${suffix}.pdf`); }
+    try { await (await import("../features/reports/pdf/generate")).downloadMonthlyPdf(report, displaySummary, scope, `pontofield_${effectiveStart}_a_${effectiveEnd}_${suffix}.pdf`); }
     catch (e) { alertDialog(e instanceof Error ? e.message : "Falha ao gerar PDF."); }
     finally { setPdfBusy(false); }
   };
@@ -327,19 +326,19 @@ export function RelatorioMensal() {
         <div className="card-title">Filtros</div>
         <div className="form-grid">
           <div className="form-group">
-            <label>Colaborador</label>
-            <select value={employeeFilter} onChange={e => setEmployeeFilter(e.target.value === "all" ? "all" : Number(e.target.value))}>
+            <label htmlFor="relatoriom-6">Colaborador</label>
+            <select id="relatoriom-6" value={employeeFilter} onChange={e => setEmployeeFilter(e.target.value === "all" ? "all" : Number(e.target.value))}>
               <option value="all">Todos</option>
               {employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label>Data inicial</label>
-            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+            <label htmlFor="relatoriom-7">Data inicial</label>
+            <input id="relatoriom-7" type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Data final</label>
-            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+            <label htmlFor="relatoriom-8">Data final</label>
+            <input id="relatoriom-8" type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} />
           </div>
         </div>
         {(dateFrom || dateTo) && (
@@ -402,7 +401,7 @@ export function RelatorioMensal() {
                         <td>{r.employee_name}</td>
                         <td className="mono">
                           {r.day_type ?? "—"}
-                          {r.abono_code && <span style={{ marginLeft: 4, fontSize: 10, padding: "1px 5px", borderRadius: 10, background: "rgba(0,174,239,0.12)", color: "#0284c7" }}>{r.abono_code}</span>}
+                          {r.abono_code && <span style={{ marginLeft: 4, fontSize: 11, padding: "1px 5px", borderRadius: 10, background: "rgba(0,174,239,0.12)", color: "var(--info)" }}>{r.abono_code}</span>}
                         </td>
                         <td className="mono">{r.entry_time ?? "—"}</td>
                         <td className="mono">{r.break_start ?? "—"}</td>

@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { api, setAuthToken, setOnUnauthorized } from "./api/client";
 import { useThemedAssets } from "./assets";
 import { Avatar } from "./components/Avatar";
 import { ConfirmHost } from "./components/ConfirmDialog";
 import { ThemeToggleCompact } from "./components/ThemeToggle";
-import { BancoHoras } from "./pages/BancoHoras";
-import { Calendario } from "./pages/Calendario";
-import { RelatorioAgenda } from "./pages/RelatorioAgenda";
-import { RelatorioFerias } from "./pages/RelatorioFerias";
-import { Configuracoes } from "./pages/Configuracoes";
+const BancoHoras = lazy(() => import("./pages/BancoHoras").then(m => ({ default: m.BancoHoras })));
+const Calendario = lazy(() => import("./pages/Calendario").then(m => ({ default: m.Calendario })));
+const RelatorioAgenda = lazy(() => import("./pages/RelatorioAgenda").then(m => ({ default: m.RelatorioAgenda })));
+const RelatorioFerias = lazy(() => import("./pages/RelatorioFerias").then(m => ({ default: m.RelatorioFerias })));
+const Configuracoes = lazy(() => import("./pages/Configuracoes").then(m => ({ default: m.Configuracoes })));
 import { EmployeePortal } from "./pages/EmployeePortal";
 import { Landing } from "./pages/Landing";
-import { RelatorioMensal } from "./pages/RelatorioMensal";
+const RelatorioMensal = lazy(() => import("./pages/RelatorioMensal").then(m => ({ default: m.RelatorioMensal })));
 import { PendingApprovals } from "./features/approvals/PendingApprovals";
 import { PendingPunches } from "./features/attendance-alerts/PendingPunches";
 import { AdminActivity } from "./features/activity/AdminActivity";
@@ -238,44 +238,46 @@ export default function App() {
 
         <div className="tabs-scroll">
           <div className="tabs">
-            <button className={`tab${adminTab === "banco"      ? " active" : ""}`} onClick={() => setAdminTab("banco")}>Banco de Horas</button>
-            <button className={`tab${adminTab === "aprovacoes" ? " active" : ""}`} onClick={() => setAdminTab("aprovacoes")}>
+            <button aria-current={adminTab === "banco"      ? "page" : undefined} className={`tab${adminTab === "banco"      ? " active" : ""}`} onClick={() => setAdminTab("banco")}>Banco de Horas</button>
+            <button aria-current={adminTab === "aprovacoes" ? "page" : undefined} className={`tab${adminTab === "aprovacoes" ? " active" : ""}`} onClick={() => setAdminTab("aprovacoes")}>
               Aprovações
               {pendingCount > 0 && (
                 <span className="tab-badge">{pendingCount}</span>
               )}
             </button>
-            <button className={`tab${adminTab === "pendencias" ? " active" : ""}`} onClick={() => setAdminTab("pendencias")}>
+            <button aria-current={adminTab === "pendencias" ? "page" : undefined} className={`tab${adminTab === "pendencias" ? " active" : ""}`} onClick={() => setAdminTab("pendencias")}>
               Pendências
               {pendingPunchesCount > 0 && (
                 <span className="tab-badge">{pendingPunchesCount}</span>
               )}
             </button>
-            <button className={`tab${adminTab === "atividades" ? " active" : ""}`} onClick={() => setAdminTab("atividades")}>Atividades</button>
-            <button className={`tab${adminTab === "relatorio"  ? " active" : ""}`} onClick={() => setAdminTab("relatorio")}>Relatório Mensal</button>
-            <button className={`tab${adminTab === "ferias"     ? " active" : ""}`} onClick={() => setAdminTab("ferias")}>Férias</button>
-            <button className={`tab${adminTab === "agenda"     ? " active" : ""}`} onClick={() => setAdminTab("agenda")}>Agenda</button>
-            <button className={`tab${adminTab === "calendario" ? " active" : ""}`} onClick={() => setAdminTab("calendario")}>Calendário</button>
-            <button className={`tab${adminTab === "config"     ? " active" : ""}`} onClick={() => setAdminTab("config")}>Configurações</button>
+            <button aria-current={adminTab === "atividades" ? "page" : undefined} className={`tab${adminTab === "atividades" ? " active" : ""}`} onClick={() => setAdminTab("atividades")}>Atividades</button>
+            <button aria-current={adminTab === "relatorio"  ? "page" : undefined} className={`tab${adminTab === "relatorio"  ? " active" : ""}`} onClick={() => setAdminTab("relatorio")}>Relatório Mensal</button>
+            <button aria-current={adminTab === "ferias"     ? "page" : undefined} className={`tab${adminTab === "ferias"     ? " active" : ""}`} onClick={() => setAdminTab("ferias")}>Férias</button>
+            <button aria-current={adminTab === "agenda"     ? "page" : undefined} className={`tab${adminTab === "agenda"     ? " active" : ""}`} onClick={() => setAdminTab("agenda")}>Agenda</button>
+            <button aria-current={adminTab === "calendario" ? "page" : undefined} className={`tab${adminTab === "calendario" ? " active" : ""}`} onClick={() => setAdminTab("calendario")}>Calendário</button>
+            <button aria-current={adminTab === "config"     ? "page" : undefined} className={`tab${adminTab === "config"     ? " active" : ""}`} onClick={() => setAdminTab("config")}>Configurações</button>
           </div>
         </div>
 
-        {adminTab === "banco"      && <BancoHoras />}
-        {adminTab === "ferias"     && <RelatorioFerias />}
-        {adminTab === "agenda"     && <RelatorioAgenda />}
-        {adminTab === "calendario" && <Calendario />}
-        {adminTab === "aprovacoes" && <PendingApprovals employees={employees} onChanged={loadPending} />}
-        {adminTab === "pendencias" && <PendingPunches />}
-        {adminTab === "atividades" && <AdminActivity />}
-        {adminTab === "relatorio"  && <RelatorioMensal />}
-        {adminTab === "config"     && (
-          <Configuracoes
-            employees={employees}
-            settings={settings}
-            onEmployeesChanged={loadEmployees}
-            onSettingsChanged={s => setSettings(s)}
-          />
-        )}
+        <Suspense fallback={<div className="card" role="status" aria-live="polite">Carregando…</div>}>
+          {adminTab === "banco"      && <BancoHoras />}
+          {adminTab === "ferias"     && <RelatorioFerias />}
+          {adminTab === "agenda"     && <RelatorioAgenda />}
+          {adminTab === "calendario" && <Calendario />}
+          {adminTab === "aprovacoes" && <PendingApprovals employees={employees} onChanged={loadPending} />}
+          {adminTab === "pendencias" && <PendingPunches />}
+          {adminTab === "atividades" && <AdminActivity />}
+          {adminTab === "relatorio"  && <RelatorioMensal />}
+          {adminTab === "config"     && (
+            <Configuracoes
+              employees={employees}
+              settings={settings}
+              onEmployeesChanged={loadEmployees}
+              onSettingsChanged={s => setSettings(s)}
+            />
+          )}
+        </Suspense>
       </div>
     );
   }

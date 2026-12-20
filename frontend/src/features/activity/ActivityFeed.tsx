@@ -3,32 +3,32 @@ import type { ActivityLog } from "../../types";
 
 /** Ícone + cor por ação (categorias visuais da auditoria). */
 const META: Record<string, { icon: string; color: string }> = {
-  ponto_entrada:         { icon: "→", color: "#16a34a" },
-  ponto_intervalo:       { icon: "⏸", color: "#0284c7" },
-  ponto_saida:           { icon: "←", color: "#dc2626" },
-  lancamento_retroativo: { icon: "＋", color: "#b45309" },
-  solicitacao_edicao:    { icon: "✎", color: "#b45309" },
-  solicitacao_exclusao:  { icon: "🗑", color: "#b45309" },
-  edicao:                { icon: "✎", color: "#0284c7" },
-  aprovacao:             { icon: "✓", color: "#16a34a" },
-  reprovacao:            { icon: "✕", color: "#dc2626" },
-  exclusao_aprovada:     { icon: "🗑", color: "#dc2626" },
-  exclusao_reprovada:    { icon: "↩", color: "#64748b" },
-  exclusao:              { icon: "🗑", color: "#dc2626" },
-  observacao:            { icon: "📝", color: "#64748b" },
-  anexo_add:             { icon: "📎", color: "#0284c7" },
-  anexo_remove:          { icon: "📎", color: "#dc2626" },
-  senha_alterada:        { icon: "🔑", color: "#7c3aed" },
-  senha_admin_alterada:  { icon: "🔑", color: "#7c3aed" },
-  foto_alterada:         { icon: "📷", color: "#0284c7" },
-  foto_removida:         { icon: "📷", color: "#dc2626" },
-  colaborador_criado:    { icon: "👤", color: "#16a34a" },
-  colaborador_renomeado: { icon: "👤", color: "#0284c7" },
-  colaborador_excluido:  { icon: "👤", color: "#dc2626" },
-  jornada_alterada:      { icon: "⚙", color: "#0284c7" },
-  config_alterada:       { icon: "⚙", color: "#0284c7" },
+  ponto_entrada:         { icon: "→", color: "var(--success)" },
+  ponto_intervalo:       { icon: "⏸", color: "var(--info)" },
+  ponto_saida:           { icon: "←", color: "var(--danger-text)" },
+  lancamento_retroativo: { icon: "＋", color: "var(--warn)" },
+  solicitacao_edicao:    { icon: "✎", color: "var(--warn)" },
+  solicitacao_exclusao:  { icon: "🗑", color: "var(--warn)" },
+  edicao:                { icon: "✎", color: "var(--info)" },
+  aprovacao:             { icon: "✓", color: "var(--success)" },
+  reprovacao:            { icon: "✕", color: "var(--danger-text)" },
+  exclusao_aprovada:     { icon: "🗑", color: "var(--danger-text)" },
+  exclusao_reprovada:    { icon: "↩", color: "var(--muted)" },
+  exclusao:              { icon: "🗑", color: "var(--danger-text)" },
+  observacao:            { icon: "📝", color: "var(--muted)" },
+  anexo_add:             { icon: "📎", color: "var(--info)" },
+  anexo_remove:          { icon: "📎", color: "var(--danger-text)" },
+  senha_alterada:        { icon: "🔑", color: "var(--accent2)" },
+  senha_admin_alterada:  { icon: "🔑", color: "var(--accent2)" },
+  foto_alterada:         { icon: "📷", color: "var(--info)" },
+  foto_removida:         { icon: "📷", color: "var(--danger-text)" },
+  colaborador_criado:    { icon: "👤", color: "var(--success)" },
+  colaborador_renomeado: { icon: "👤", color: "var(--info)" },
+  colaborador_excluido:  { icon: "👤", color: "var(--danger-text)" },
+  jornada_alterada:      { icon: "⚙", color: "var(--info)" },
+  config_alterada:       { icon: "⚙", color: "var(--info)" },
 };
-const FALLBACK = { icon: "•", color: "#64748b" };
+const FALLBACK = { icon: "•", color: "var(--muted)" };
 
 function fmtWhen(iso: string): string {
   // 'YYYY-MM-DDTHH:MM:SS' → 'DD/MM • HH:MM'
@@ -64,6 +64,7 @@ export function ActivityFeed({ entries, loading, showFilter = false, emptyText =
         <div className="activity-filter">
           <input
             type="text"
+            aria-label="Filtrar por nome, ação ou descrição"
             placeholder="🔍 Filtrar por nome, ação ou descrição…"
             value={q}
             onChange={e => setQ(e.target.value)}
@@ -80,7 +81,7 @@ export function ActivityFeed({ entries, loading, showFilter = false, emptyText =
             const m = META[e.action] ?? FALLBACK;
             return (
               <li key={e.id} className="activity-item">
-                <span className="activity-dot" style={{ background: `${m.color}1a`, color: m.color }}>{m.icon}</span>
+                <span className="activity-dot" aria-hidden="true" style={{ background: `color-mix(in srgb, ${m.color} 10%, transparent)`, color: m.color }}>{m.icon}</span>
                 <div className="activity-body">
                   <div className="activity-desc">{e.description}</div>
                   <div className="activity-meta">

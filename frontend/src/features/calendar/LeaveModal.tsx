@@ -46,8 +46,8 @@ export function LeaveModal({ employees, onClose, onSaved }: {
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Colaborador *</label>
-        <select value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
+        <label htmlFor="leavemodal-1">Colaborador *</label>
+        <select id="leavemodal-1" value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
           <option value="">— selecione —</option>
           {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
         </select>
@@ -55,18 +55,18 @@ export function LeaveModal({ employees, onClose, onSaved }: {
 
       <div className="form-grid" style={{ marginBottom: 12 }}>
         <div className="form-group">
-          <label>De</label>
-          <input type="date" value={start} onChange={e => { setStart(e.target.value); setErr(""); }} />
+          <label htmlFor="leavemodal-2">De</label>
+          <input id="leavemodal-2" type="date" value={start} onChange={e => { setStart(e.target.value); setErr(""); }} />
         </div>
         <div className="form-group">
-          <label>Até</label>
-          <input type="date" value={end} min={start} onChange={e => { setEnd(e.target.value); setErr(""); }} />
+          <label htmlFor="leavemodal-3">Até</label>
+          <input id="leavemodal-3" type="date" value={end} min={start} onChange={e => { setEnd(e.target.value); setErr(""); }} />
         </div>
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Tipo</label>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <label id="grp-leavemodal-1">Tipo</label>
+        <div role="group" aria-labelledby="grp-leavemodal-1" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {(["ferias", "licenca", "folga", "folga_comp"] as LeaveKind[]).map(k => (
             <button key={k} onClick={() => setKind(k)}
               style={{ flex: 1, padding: "9px 6px", borderRadius: "var(--radius)", cursor: "pointer", fontSize: 12,
@@ -81,8 +81,8 @@ export function LeaveModal({ employees, onClose, onSaved }: {
       </div>
 
       <div className="form-group" style={{ marginBottom: 14 }}>
-        <label>Observação (opcional)</label>
-        <input type="text" maxLength={120} value={note} onChange={e => setNote(e.target.value)}
+        <label htmlFor="leavemodal-4">Observação (opcional)</label>
+        <input id="leavemodal-4" type="text" maxLength={120} value={note} onChange={e => setNote(e.target.value)}
           placeholder="Ex.: Férias anuais 2026" />
       </div>
 
@@ -91,7 +91,7 @@ export function LeaveModal({ employees, onClose, onSaved }: {
           ✓ {dias} dia(s) no período
         </div>
       )}
-      {err && <div className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
+      {err && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
 
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
         <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>

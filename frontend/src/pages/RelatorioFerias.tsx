@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { LeaveModal } from "../features/calendar/LeaveModal";
-import { downloadVacationPdf } from "../features/reports/pdf/generate";
 import { LEAVE_KIND_LABEL } from "../types";
 import type { Employee, VacationReport, VacationReportItem } from "../types";
 
@@ -53,7 +52,7 @@ export function RelatorioFerias() {
   const baixarPdf = async () => {
     if (!report || report.items.length === 0) return;
     setPdfBusy(true);
-    try { await downloadVacationPdf(report, `ferias_afastamentos_${start}_a_${end}.pdf`); }
+    try { await (await import("../features/reports/pdf/generate")).downloadVacationPdf(report, `ferias_afastamentos_${start}_a_${end}.pdf`); }
     catch (e) { setErr(e instanceof Error ? e.message : "Erro ao gerar PDF."); }
     finally { setPdfBusy(false); }
   };
@@ -72,22 +71,22 @@ export function RelatorioFerias() {
         </button>
       </div>
 
-      {msg && <div className="alert alert-success" style={{ marginBottom: 12 }}>{msg}</div>}
+      {msg && <div role="status" className="alert alert-success" style={{ marginBottom: 12 }}>{msg}</div>}
 
       <div className="card">
         <div className="card-title">Período de início das férias</div>
         <div className="form-grid">
           <div className="form-group">
-            <label>De</label>
-            <input type="date" value={start} onChange={e => setStart(e.target.value)} />
+            <label htmlFor="relatoriof-1">De</label>
+            <input id="relatoriof-1" type="date" value={start} onChange={e => setStart(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Até</label>
-            <input type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} />
+            <label htmlFor="relatoriof-2">Até</label>
+            <input id="relatoriof-2" type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Espelho dos últimos</label>
-            <select value={lookback} onChange={e => setLookback(Number(e.target.value))}>
+            <label htmlFor="relatoriof-3">Espelho dos últimos</label>
+            <select id="relatoriof-3" value={lookback} onChange={e => setLookback(Number(e.target.value))}>
               <option value={30}>30 dias</option>
               <option value={60}>60 dias</option>
               <option value={90}>90 dias</option>
@@ -111,7 +110,7 @@ export function RelatorioFerias() {
             </>
           )}
         </div>
-        {err && <div className="alert alert-error" style={{ marginTop: 12 }}>{err}</div>}
+        {err && <div role="alert" className="alert alert-error" style={{ marginTop: 12 }}>{err}</div>}
       </div>
 
       {report && (

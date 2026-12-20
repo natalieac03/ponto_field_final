@@ -17,8 +17,11 @@
   --btn-solid: #2563eb;
 
   --danger: #dc2626;
-  --success: #16a34a;
-  --info: #0ea5e9;
+  /* Texto sobre fundo translúcido (badges): cores com contraste AA nos dois temas. */
+  --danger-text: #b91c1c;
+  --warn: #92400e;
+  --success: #166534;
+  --info: #0369a1;
 
   /* Cor de STATUS (bom/ruim/neutro: badge-pos, stat-value.warn, tag-status...)
      é sempre danger/success/info/accent acima. Cor de CATEGORIA de evento do
@@ -436,12 +439,12 @@ tr:hover td {
 
 .badge-neg {
   background: rgba(220, 38, 38, 0.11);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .badge-zero {
   background: rgba(100, 116, 139, 0.12);
-  color: var(--muted);
+  color: var(--text);
 }
 
 .mono {
@@ -1040,6 +1043,7 @@ hr {
   padding: 16px;
 }
 
+.modal-card:focus { outline: none; }
 .modal-card {
   background: var(--surface);
   border-radius: 16px;
@@ -1320,16 +1324,16 @@ hr {
 
 .tag-abono {
   margin-left: 5px;
-  font-size: 10px;
+  font-size: 11px;
   padding: 1px 6px;
   border-radius: 10px;
   background: rgba(0, 174, 239, 0.14);
-  color: #0284c7;
+  color: var(--info);
   font-family: var(--font);
 }
 
 .tag-status { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
-.tag-status.pendente { background: rgba(245, 166, 35, 0.16); color: #b45309; }
+.tag-status.pendente { background: rgba(245, 166, 35, 0.16); color: var(--warn); }
 .tag-status.reprovado { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
 
 @media (max-width: 720px) {
@@ -1418,6 +1422,8 @@ hr {
   --danger: #f2726f;
   --success: #3ecf8e;
   --info: #38bdf8;
+  --danger-text: #f2726f;
+  --warn: #fbbf24;
 
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.5);
@@ -1536,6 +1542,12 @@ hr {
 @media (max-width: 640px) {
   .theme-toggle-compact { margin-right: 6px; padding: 2px; }
   .theme-seg-compact { width: 26px; height: 26px; font-size: 12.5px; }
+}
+
+/* Telas de toque: alvos de pelo menos 44px nas abas e 36px no seletor de tema. */
+@media (pointer: coarse) {
+  .tab { min-height: 44px; }
+  .theme-seg-compact { width: 36px; height: 36px; }
 }
 
 /* ===== Grid mensal do calendário: texto completo no dia; no mobile, só o ícone ===== */

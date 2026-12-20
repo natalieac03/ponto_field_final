@@ -166,7 +166,7 @@ export function Calendario() {
         </div>
       </div>
 
-      {msg && <div className="alert alert-success" style={{ marginBottom: 12 }}>{msg}</div>}
+      {msg && <div role="status" className="alert alert-success" style={{ marginBottom: 12 }}>{msg}</div>}
 
       <div className="card">
         <div className="card-title">Calendário — clique num dia para marcar</div>
@@ -204,31 +204,31 @@ export function Calendario() {
                   {String(d).padStart(2, "0")}
                 </span>
                 {mk && (
-                  <span style={{ fontSize: 9.5, lineHeight: 1.25, color: st!.color, fontWeight: 600, overflow: "hidden" }}>
+                  <span style={{ fontSize: 11, lineHeight: 1.25, color: st!.color, fontWeight: 600, overflow: "hidden" }}>
                     {st!.icon} <span className="cal-tag-text">{mk.label}{mk.deduct_minutes !== null && ` (${fmtDeduct(mk.deduct_minutes)})`}</span>
                   </span>
                 )}
                 {shiftByDate[dt]?.length > 0 && (
                   <span title={`Escala: ${shiftByDate[dt].join(", ")}`}
-                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--escala)", fontWeight: 700, overflow: "hidden" }}>
+                    style={{ fontSize: 11, lineHeight: 1.2, color: "var(--escala)", fontWeight: 700, overflow: "hidden" }}>
                     📋 <span className="cal-tag-text">{shiftByDate[dt].length === 1 ? shiftByDate[dt][0].split(" ")[0] : `${shiftByDate[dt].length} escalados`}</span>
                   </span>
                 )}
                 {leaveByDate[dt]?.length > 0 && (
                   <span title={`Ausência: ${leaveByDate[dt].join(", ")}`}
-                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
+                    style={{ fontSize: 11, lineHeight: 1.2, color: "var(--ferias)", fontWeight: 700, overflow: "hidden" }}>
                     🏖 <span className="cal-tag-text">{leaveByDate[dt].length === 1 ? leaveByDate[dt][0].split(" ")[0] : `${leaveByDate[dt].length} ausentes`}</span>
                   </span>
                 )}
                 {compByDate[dt]?.length > 0 && (
                   <span title={`Folga compensatória: ${compByDate[dt].join(", ")}`}
-                    style={{ fontSize: 9, lineHeight: 1.2, color: FERIAS_COLOR, fontWeight: 700, overflow: "hidden" }}>
+                    style={{ fontSize: 11, lineHeight: 1.2, color: FERIAS_COLOR, fontWeight: 700, overflow: "hidden" }}>
                     🔁 <span className="cal-tag-text">{compByDate[dt].length === 1 ? compByDate[dt][0].split(" ")[0] : `${compByDate[dt].length} em folga`}</span>
                   </span>
                 )}
                 {pendingByDate[dt]?.length > 0 && (
                   <span title={`Plantão sem folga compensatória: ${pendingByDate[dt].map(p => empName(p.employee_id)).join(", ")}`}
-                    style={{ fontSize: 9, lineHeight: 1.2, color: "var(--danger, #dc2626)", fontWeight: 700, overflow: "hidden" }}>
+                    style={{ fontSize: 11, lineHeight: 1.2, color: "var(--danger, #dc2626)", fontWeight: 700, overflow: "hidden" }}>
                     ⚠ <span className="cal-tag-text">sem folga</span>
                   </span>
                 )}
@@ -470,8 +470,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
 
       {hasEvents && (
         <div className="form-group" style={{ marginBottom: 16 }}>
-          <label>Eventos do dia</label>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <label id="grp-calendario-1">Eventos do dia</label>
+          <div role="group" aria-labelledby="grp-calendario-1" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {shiftNames.map(n => (
               <span key={`sh-${n}`} style={{ display: "inline-flex", alignItems: "center", gap: 6,
                 background: "rgba(124,58,237,0.10)", border: "1px solid rgba(124,58,237,0.35)",
@@ -498,8 +498,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
       )}
 
       <div className="form-group" style={{ marginBottom: 16 }}>
-        <label>Folga compensatória</label>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <label id="grp-calendario-2">Folga compensatória</label>
+        <div role="group" aria-labelledby="grp-calendario-2" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {pendingNames.map(p => (
             <button key={p.id} className="btn btn-secondary btn-sm" style={shortcutBtn}
               onClick={() => onMarkComp({ employeeId: p.id, shiftDate: date })}>
@@ -514,8 +514,8 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Tipo</label>
-        <div style={{ display: "flex", gap: 8 }}>
+        <label id="grp-calendario-3">Tipo</label>
+        <div role="group" aria-labelledby="grp-calendario-3" style={{ display: "flex", gap: 8 }}>
           {(Object.keys(KIND) as CalendarKind[]).map(k => (
             <button key={k} onClick={() => setKind(k)}
               style={{ flex: 1, padding: "9px 8px", borderRadius: "var(--radius)", cursor: "pointer", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font)",
@@ -529,16 +529,16 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Descrição</label>
-        <input type="text" value={label} maxLength={80} autoFocus
+        <label htmlFor="calendario-1">Descrição</label>
+        <input id="calendario-1" type="text" value={label} maxLength={80} autoFocus
           onChange={e => { setLabel(e.target.value); setErr(""); }}
           onKeyDown={e => e.key === "Enter" && save()}
           placeholder="Ex.: Independência · Jogo do Brasil · Dedetização" />
       </div>
 
       <div className="form-group" style={{ marginBottom: 14 }}>
-        <label>Abatimento</label>
-        <div style={{ display: "flex", gap: 8, marginBottom: partial ? 8 : 0 }}>
+        <label id="grp-calendario-4">Abatimento</label>
+        <div role="group" aria-labelledby="grp-calendario-4" style={{ display: "flex", gap: 8, marginBottom: partial ? 8 : 0 }}>
           <button onClick={() => setPartial(false)}
             style={{ flex: 1, padding: 9, borderRadius: "var(--radius)", cursor: "pointer", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font)",
               background: !partial ? "rgba(37,99,235,0.10)" : "var(--surface2)",
@@ -560,7 +560,7 @@ function DayModal({ date, existing, shiftNames, leaveNames, compNames, pendingNa
         )}
       </div>
 
-      {err && <div className="alert alert-error" style={{ marginBottom: 10 }}>{err}</div>}
+      {err && <div role="alert" className="alert alert-error" style={{ marginBottom: 10 }}>{err}</div>}
 
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
         <div>{existing && <button className="btn btn-danger" onClick={remove} disabled={saving}>Remover</button>}</div>
@@ -631,8 +631,8 @@ function ShiftModal({ employees, onClose, onSaved }: {
       </div>
 
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Colaborador *</label>
-        <select value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
+        <label htmlFor="calendario-2">Colaborador *</label>
+        <select id="calendario-2" value={employeeId} onChange={e => { setEmployeeId(e.target.value === "" ? "" : Number(e.target.value)); setErr(""); }}>
           <option value="">— selecione —</option>
           {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
         </select>
@@ -653,19 +653,19 @@ function ShiftModal({ employees, onClose, onSaved }: {
 
       {mode === "dia" ? (
         <div className="form-group" style={{ marginBottom: 12 }}>
-          <label>Data da escala</label>
-          <input type="date" value={date} onChange={e => { setDate(e.target.value); setErr(""); }} />
+          <label htmlFor="calendario-3">Data da escala</label>
+          <input id="calendario-3" type="date" value={date} onChange={e => { setDate(e.target.value); setErr(""); }} />
         </div>
       ) : (
         <>
           <div className="form-grid" style={{ marginBottom: 10 }}>
             <div className="form-group">
-              <label>De</label>
-              <input type="date" value={start} onChange={e => { setStart(e.target.value); setErr(""); }} />
+              <label htmlFor="calendario-4">De</label>
+              <input id="calendario-4" type="date" value={start} onChange={e => { setStart(e.target.value); setErr(""); }} />
             </div>
             <div className="form-group">
-              <label>Até</label>
-              <input type="date" value={end} min={start} onChange={e => { setEnd(e.target.value); setErr(""); }} />
+              <label htmlFor="calendario-5">Até</label>
+              <input id="calendario-5" type="date" value={end} min={start} onChange={e => { setEnd(e.target.value); setErr(""); }} />
             </div>
           </div>
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5,
@@ -678,8 +678,8 @@ function ShiftModal({ employees, onClose, onSaved }: {
       )}
 
       <div className="form-group" style={{ marginBottom: 14 }}>
-        <label>Observação (opcional)</label>
-        <input type="text" maxLength={120} value={note} onChange={e => setNote(e.target.value)}
+        <label htmlFor="calendario-6">Observação (opcional)</label>
+        <input id="calendario-6" type="text" maxLength={120} value={note} onChange={e => setNote(e.target.value)}
           placeholder="Ex.: Escala de sábado — equipe A" />
       </div>
 
@@ -688,7 +688,7 @@ function ShiftModal({ employees, onClose, onSaved }: {
           ✓ {dates.length} dia(s) serão marcados
         </div>
       )}
-      {err && <div className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
+      {err && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{err}</div>}
 
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
         <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>

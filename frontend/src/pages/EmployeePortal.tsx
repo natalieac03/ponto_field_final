@@ -5,6 +5,8 @@ import { Avatar } from "../components/Avatar";
 import { Badge, fmtDate, fmtMin, fmtMinUnsigned } from "../components/Badge";
 import { confirmDialog } from "../components/ConfirmDialog";
 import { ImageLightbox } from "../components/ImageLightbox";
+import { DialogFrame } from "../components/DialogFrame";
+import { useDialogFocus } from "../components/useDialogFocus";
 import { ThemeToggleCompact } from "../components/ThemeToggle";
 import { isImage, isPdf } from "../helpers/attachments";
 import { MeuEspelho } from "../features/espelho/MeuEspelho";
@@ -63,12 +65,14 @@ function PendingRecordsAlert({ openCount, pendingCount, onGoToRecords, onClose }
   openCount: number; pendingCount: number; onGoToRecords: () => void; onClose: () => void;
 }) {
   const total = openCount + pendingCount;
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(cardRef, onClose);
   return (
     <div
       style={{ position: "fixed", inset: 0, background: "rgba(11, 21, 38, 0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}
       onClick={onClose}
     >
-      <div onClick={e => e.stopPropagation()} style={{ background: "var(--surface)", borderRadius: 16, padding: 28, width: "100%", maxWidth: 420, boxShadow: "var(--shadow-md)" }}>
+      <div ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Pendências no seu ponto" onClick={e => e.stopPropagation()} style={{ outline: "none", background: "var(--surface)", borderRadius: 16, padding: 28, width: "100%", maxWidth: 420, boxShadow: "var(--shadow-md)" }}>
         <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>⚠️ Pendências no seu ponto</div>
         <p style={{ fontSize: 13, color: "var(--text)", marginBottom: 14, lineHeight: 1.5 }}>
           Você tem <strong>{total} registro{total > 1 ? "s" : ""}</strong> que precisa{total > 1 ? "m" : ""} de atenção:
@@ -92,9 +96,9 @@ function PendingRecordsAlert({ openCount, pendingCount, onGoToRecords, onClose }
 
 function StatusPill({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string; label: string }> = {
-    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "#16a34a", label: "Aprovado" },
-    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "#b45309", label: "Pendente" },
-    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "#dc2626", label: "Reprovado" },
+    aprovado:  { bg: "rgba(22,163,74,0.12)",  fg: "var(--success)", label: "Aprovado" },
+    pendente:  { bg: "rgba(245,166,35,0.16)", fg: "var(--warn)", label: "Pendente" },
+    reprovado: { bg: "rgba(220,38,38,0.12)",  fg: "var(--danger-text)", label: "Reprovado" },
   };
   const s = map[status] ?? map.aprovado;
   return <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 20, background: s.bg, color: s.fg, whiteSpace: "nowrap" }}>{s.label}</span>;
@@ -244,12 +248,12 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
           </p>
           <div className="form-grid">
             <div className="form-group">
-              <label>Data</label>
-              <input type="date" max={todayISO()} value={date} onChange={e => handleDateChange(e.target.value)} />
+              <label htmlFor="employeepo-1">Data</label>
+              <input id="employeepo-1" type="date" max={todayISO()} value={date} onChange={e => handleDateChange(e.target.value)} />
             </div>
             <div className="form-group">
-              <label>Tipo de lançamento</label>
-              <select value={mode} onChange={e => { setMode(e.target.value as "horarios" | "abono"); setError(""); }}>
+              <label htmlFor="employeepo-2">Tipo de lançamento</label>
+              <select id="employeepo-2" value={mode} onChange={e => { setMode(e.target.value as "horarios" | "abono"); setError(""); }}>
                 <option value="horarios">Horários (bati ponto)</option>
                 <option value="abono">Abono / justificativa</option>
               </select>
@@ -257,7 +261,7 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
           </div>
 
           {existing && (
-            <div className="alert alert-info" style={{ marginTop: 12 }}>
+            <div role="status" className="alert alert-info" style={{ marginTop: 12 }}>
               Já existe um registro <strong>{existing.status}</strong> nesse dia — os campos abaixo foram
               preenchidos com os dados atuais. Salvar envia uma <strong>edição</strong> desse registro para aprovação.
             </div>
@@ -265,16 +269,16 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
 
           {mode === "horarios" ? (
             <div className="form-grid" style={{ marginTop: 12 }}>
-              <div className="form-group"><label>Entrada</label><input type="time" value={entry} onChange={e => setEntry(e.target.value)} /></div>
-              <div className="form-group"><label>Início intervalo</label><input type="time" value={bs} onChange={e => setBs(e.target.value)} /></div>
-              <div className="form-group"><label>Fim intervalo</label><input type="time" value={be} onChange={e => setBe(e.target.value)} /></div>
-              <div className="form-group"><label>Saída</label><input type="time" value={exit} onChange={e => setExit(e.target.value)} /></div>
+              <div className="form-group"><label htmlFor="employeepo-3">Entrada</label><input id="employeepo-3" type="time" value={entry} onChange={e => setEntry(e.target.value)} /></div>
+              <div className="form-group"><label htmlFor="employeepo-4">Início intervalo</label><input id="employeepo-4" type="time" value={bs} onChange={e => setBs(e.target.value)} /></div>
+              <div className="form-group"><label htmlFor="employeepo-5">Fim intervalo</label><input id="employeepo-5" type="time" value={be} onChange={e => setBe(e.target.value)} /></div>
+              <div className="form-group"><label htmlFor="employeepo-6">Saída</label><input id="employeepo-6" type="time" value={exit} onChange={e => setExit(e.target.value)} /></div>
             </div>
           ) : (
             <div className="form-grid" style={{ marginTop: 12 }}>
               <div className="form-group">
-                <label>Abono</label>
-                <select value={abono} onChange={e => setAbono(e.target.value as AbonoCode)}>
+                <label htmlFor="employeepo-7">Abono</label>
+                <select id="employeepo-7" value={abono} onChange={e => setAbono(e.target.value as AbonoCode)}>
                   <option value="AT">AT — Atestado</option>
                   <option value="AB">AB — Abono</option>
                   <option value="VG">VG — Viagem</option>
@@ -287,13 +291,13 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
           )}
 
           <div className="form-group" style={{ marginTop: 12 }}>
-            <label>Observação <span style={{ color: "var(--muted)", fontWeight: 400 }}>(opcional)</span></label>
-            <input type="text" maxLength={NOTE_MAX} value={note} onChange={e => setNote(e.target.value)} placeholder="Ex.: esqueci de registrar a saída" />
+            <label htmlFor="employeepo-8">Observação <span style={{ color: "var(--muted)", fontWeight: 400 }}>(opcional)</span></label>
+            <input id="employeepo-8" type="text" maxLength={NOTE_MAX} value={note} onChange={e => setNote(e.target.value)} placeholder="Ex.: esqueci de registrar a saída" />
           </div>
 
           {!savedRecord && (
-            <div className="form-group" style={{ marginTop: 12 }}>
-              <label>Anexo <span style={{ color: "var(--muted)", fontWeight: 400 }}>(opcional — png, jpg, pdf — máx. 5 MB)</span></label>
+            <div className="form-group" style={{ marginTop: 12 }} role="group" aria-labelledby="grp-anexo-novo">
+              <label id="grp-anexo-novo">Anexo <span style={{ color: "var(--muted)", fontWeight: 400 }}>(opcional — png, jpg, pdf — máx. 5 MB)</span></label>
               {pendingFile ? (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", background: "var(--surface2)", border: "1px solid var(--border)", borderRadius: 10 }}>
                   <span style={{ fontSize: 13, fontFamily: "var(--mono)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, marginRight: 10 }} title={pendingFile.name}>
@@ -320,12 +324,12 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
             </div>
           )}
 
-          {error && <div className="alert alert-error" style={{ marginTop: 12 }}>{error}</div>}
-          {ok && <div className="alert alert-success" style={{ marginTop: 12 }}>{ok}</div>}
+          {error && <div role="alert" className="alert alert-error" style={{ marginTop: 12 }}>{error}</div>}
+          {ok && <div role="status" className="alert alert-success" style={{ marginTop: 12 }}>{ok}</div>}
 
           {savedRecord && (
-            <div className="form-group" style={{ marginTop: 12 }}>
-              <label>
+            <div className="form-group" style={{ marginTop: 12 }} role="group" aria-labelledby="grp-anexos-registro">
+              <label id="grp-anexos-registro">
                 Anexos <span style={{ color: "var(--muted)", fontWeight: 400 }}>({savedRecord.attachments.length}/{ATTACHMENTS_MAX} — png, jpg, pdf — máx. 5 MB)</span>
               </label>
 
@@ -387,7 +391,7 @@ function RetroLaunch({ employeeId, records, onDone }: { employeeId: number; reco
                 </>
               )}
 
-              {attError && <div className="alert alert-error" style={{ marginTop: 10 }}>{attError}</div>}
+              {attError && <div role="alert" className="alert alert-error" style={{ marginTop: 10 }}>{attError}</div>}
             </div>
           )}
 
@@ -735,7 +739,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
       sublabel: state === "entered" ? "toque para iniciar o intervalo" : todayRecord?.break_start ? `registrado às ${todayRecord.break_start}` : "disponível após entrada",
       active: state === "entered",
       done: ["break_started", "break_ended", "exited"].includes(state),
-      color: "#4a9eff",
+      color: "var(--accent)",
       handler: handleIniciarIntervalo,
       icon: breakInIconUrl,
       iconAlt: "Início do intervalo",
@@ -746,7 +750,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
       sublabel: state === "break_started" ? "toque para encerrar o intervalo" : todayRecord?.break_end ? `registrado às ${todayRecord.break_end}` : "disponível após iniciar intervalo",
       active: state === "break_started",
       done: ["break_ended", "exited"].includes(state),
-      color: "#4a9eff",
+      color: "var(--accent)",
       handler: handleFimIntervalo,
       icon: breakOutIconUrl,
       iconAlt: "Fim do intervalo",
@@ -845,11 +849,11 @@ export function EmployeePortal({ employee, onLogout }: Props) {
       </header>
 
       <div className="tabs">
-        <button className={`tab${tab === "ponto" ? " active" : ""}`} onClick={() => setTab("ponto")}>Bater Ponto</button>
-        <button className={`tab${tab === "espelho" ? " active" : ""}`} onClick={() => setTab("espelho")}>Meu Espelho</button>
-        <button className={`tab${tab === "registros" ? " active" : ""}`} onClick={() => setTab("registros")}>Meus Registros</button>
-        <button className={`tab${tab === "atividades" ? " active" : ""}`} onClick={() => setTab("atividades")}>Atividades</button>
-        <button className={`tab${tab === "calendario" ? " active" : ""}`} onClick={() => setTab("calendario")}>Calendário</button>
+        <button aria-current={tab === "ponto" ? "page" : undefined} className={`tab${tab === "ponto" ? " active" : ""}`} onClick={() => setTab("ponto")}>Bater Ponto</button>
+        <button aria-current={tab === "espelho" ? "page" : undefined} className={`tab${tab === "espelho" ? " active" : ""}`} onClick={() => setTab("espelho")}>Meu Espelho</button>
+        <button aria-current={tab === "registros" ? "page" : undefined} className={`tab${tab === "registros" ? " active" : ""}`} onClick={() => setTab("registros")}>Meus Registros</button>
+        <button aria-current={tab === "atividades" ? "page" : undefined} className={`tab${tab === "atividades" ? " active" : ""}`} onClick={() => setTab("atividades")}>Atividades</button>
+        <button aria-current={tab === "calendario" ? "page" : undefined} className={`tab${tab === "calendario" ? " active" : ""}`} onClick={() => setTab("calendario")}>Calendário</button>
       </div>
 
       {tab === "espelho" && <MeuEspelho employeeId={employee.id} />}
@@ -868,7 +872,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
 
       {tab === "ponto" && (
         <div>
-          {feedback && <div className={`alert alert-${feedback.type}`} style={{ marginBottom: 16 }}>{feedback.msg}</div>}
+          <div aria-live="polite">{feedback && <div role={feedback.type === "error" ? "alert" : undefined} className={`alert alert-${feedback.type}`} style={{ marginBottom: 16 }}>{feedback.msg}</div>}</div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 24 }}>
             {buttons.map(btn => (
@@ -879,8 +883,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
                 style={{
                   padding: "28px 20px",
                   borderRadius: 16,
-                  border: btn.done ? `1px solid ${btn.color}40` : btn.active ? `2px solid ${btn.color}` : "1px solid var(--border)",
-                  background: btn.done ? `${btn.color}10` : btn.active ? `${btn.color}18` : "var(--surface)",
+                  border: btn.done ? `1px solid color-mix(in srgb, ${btn.color} 25%, transparent)` : btn.active ? `2px solid ${btn.color}` : "1px solid var(--border)",
+                  background: btn.done ? `color-mix(in srgb, ${btn.color} 6%, transparent)` : btn.active ? `color-mix(in srgb, ${btn.color} 9%, transparent)` : "var(--surface)",
                   cursor: btn.active && loading === null ? "pointer" : "default",
                   transition: "all 0.15s",
                   display: "flex",
@@ -922,10 +926,10 @@ export function EmployeePortal({ employee, onLogout }: Props) {
                 <div className="card-title">Observações e anexos</div>
 
                 <div className="form-group" style={{ marginBottom: 12 }}>
-                  <label>
+                  <label htmlFor="employeepo-9">
                     Observação <span style={{ color: "var(--muted)", fontWeight: 400 }}>({noteDraft.length}/{NOTE_MAX})</span>
                   </label>
-                  <textarea
+                  <textarea id="employeepo-9"
                     value={noteDraft}
                     onChange={e => setNoteDraft(e.target.value.slice(0, NOTE_MAX))}
                     placeholder="Adicione observações sobre o dia (até 500 caracteres)…"
@@ -949,8 +953,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
                   )}
                 </div>
 
-                <div className="form-group">
-                  <label>
+                <div className="form-group" role="group" aria-labelledby="grp-anexos-edicao">
+                  <label id="grp-anexos-edicao">
                     Anexos <span style={{ color: "var(--muted)", fontWeight: 400 }}>({attachments.length}/{ATTACHMENTS_MAX} — png, jpg, pdf — máx. 5 MB)</span>
                   </label>
 
@@ -1136,15 +1140,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
 
       {/* MODAL: GERENCIAR PERFIL */}
       {showProfile && (
-        <div
-          style={{
-            position: "fixed", inset: 0, background: "rgba(11, 21, 38, 0.55)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            zIndex: 1000, padding: 16,
-          }}
-          onClick={() => setShowProfile(false)}
-        >
-          <div onClick={e => e.stopPropagation()} className="profile-modal">
+        <DialogFrame label="Meu perfil" cardClassName="profile-modal" onClose={() => setShowProfile(false)}>
             <div className="profile-modal-head">
               <span>👤 Meu perfil</span>
               <button
@@ -1239,36 +1235,13 @@ export function EmployeePortal({ employee, onLogout }: Props) {
             >
               🔑 Alterar senha
             </button>
-          </div>
-        </div>
+        </DialogFrame>
       )}
 
       {/* MODAL: ALTERAR SENHA */}
       {showChangePassword && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(11, 21, 38, 0.55)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: 16,
-          }}
-          onClick={() => setShowChangePassword(false)}
-        >
-          <div
-            onClick={e => e.stopPropagation()}
-            style={{
-              background: "var(--surface)",
-              borderRadius: 16,
-              padding: 28,
-              width: "100%",
-              maxWidth: 380,
-              boxShadow: "var(--shadow-md)",
-            }}
-          >
+        <DialogFrame label="Alterar senha" onClose={() => setShowChangePassword(false)}
+          cardStyle={{ background: "var(--surface)", borderRadius: 16, padding: 28, width: "100%", maxWidth: 380, boxShadow: "var(--shadow-md)" }}>
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 18, color: "var(--text)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <span>🔑 Alterar senha</span>
               <button
@@ -1281,8 +1254,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
             <input type="text" name="username" value={employee.name} readOnly autoComplete="username" style={{ display: "none" }} />
 
             <div className="form-group" style={{ marginBottom: 12 }}>
-              <label>Senha atual</label>
-              <input
+              <label htmlFor="employeepo-10">Senha atual</label>
+              <input id="employeepo-10"
                 type="password"
                 value={currentPass}
                 onChange={e => { setCurrentPass(e.target.value.slice(0, 8)); setPassError(""); }}
@@ -1293,8 +1266,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
             </div>
 
             <div className="form-group" style={{ marginBottom: 12 }}>
-              <label>Nova senha (4 a 8 caracteres)</label>
-              <input
+              <label htmlFor="employeepo-11">Nova senha (4 a 8 caracteres)</label>
+              <input id="employeepo-11"
                 type="password"
                 value={newPass}
                 onChange={e => { setNewPass(e.target.value.slice(0, 8)); setPassError(""); }}
@@ -1305,8 +1278,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
             </div>
 
             <div className="form-group" style={{ marginBottom: 14 }}>
-              <label>Confirme a nova senha</label>
-              <input
+              <label htmlFor="employeepo-12">Confirme a nova senha</label>
+              <input id="employeepo-12"
                 type="password"
                 value={confirmNewPass}
                 onChange={e => { setConfirmNewPass(e.target.value.slice(0, 8)); setPassError(""); }}
@@ -1317,8 +1290,8 @@ export function EmployeePortal({ employee, onLogout }: Props) {
               />
             </div>
 
-            {passError && <div className="alert alert-error" style={{ marginBottom: 12 }}>{passError}</div>}
-            {passSuccess && <div className="alert alert-success" style={{ marginBottom: 12 }}>{passSuccess}</div>}
+            {passError && <div role="alert" className="alert alert-error" style={{ marginBottom: 12 }}>{passError}</div>}
+            {passSuccess && <div role="status" className="alert alert-success" style={{ marginBottom: 12 }}>{passSuccess}</div>}
 
             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
               <button
@@ -1333,8 +1306,7 @@ export function EmployeePortal({ employee, onLogout }: Props) {
                 {savingPass ? "Alterando…" : "Alterar senha"}
               </button>
             </div>
-          </div>
-        </div>
+        </DialogFrame>
       )}
 
       {editingRecord && (
