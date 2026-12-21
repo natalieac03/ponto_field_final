@@ -149,7 +149,7 @@ frontend/src/
 
 ## 🚀 Rodando localmente
 
-**Pré-requisitos:** Python 3.11+ e Node.js 20+
+**Pré-requisitos:** Python 3.11+ e Node.js 20.19+
 
 ### Backend
 
