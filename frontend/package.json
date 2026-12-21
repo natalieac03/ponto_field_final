@@ -2,6 +2,9 @@
   "name": "che-frontend",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -21,10 +24,10 @@
     "@testing-library/user-event": "14.5.2",
     "@types/react": "18.3.33",
     "@types/react-dom": "18.3.7",
-    "@vitejs/plugin-react": "^4.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "25.0.1",
     "typescript": "^5.4.5",
-    "vite": "^5.3.1",
-    "vitest": "2.1.9"
+    "vite": "^8.4.5",
+    "vitest": "4.1.12"
   }
 }
